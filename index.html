@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Facility Layout & Maintenance Hub (Builder Pro + Tech Guide)</title>
+    <title>Facility Layout & Maintenance Hub (Builder Pro)</title>
     <!-- html5-qrcode for live camera barcode scanning & AR overlay -->
     <script src="https://unpkg.com/html5-qrcode"></script>
     <style>
@@ -123,11 +123,6 @@
         }
         .mode-btn.active {
             background: #38bdf8;
-            color: #0b131d;
-            border-color: #fff;
-        }
-        .mode-btn.tech-active {
-            background: #10b981;
             color: #0b131d;
             border-color: #fff;
         }
@@ -288,7 +283,7 @@
             border-radius: 30px;
             padding: 6px 12px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.7);
-            gap: 6px;
+            gap: 8px;
             align-items: center;
         }
         .mob-tool-btn {
@@ -296,7 +291,7 @@
             color: #38bdf8;
             border: 1px solid #1f2d3d;
             border-radius: 20px;
-            padding: 8px 10px;
+            padding: 8px 12px;
             font-size: 11px;
             font-weight: bold;
             display: flex;
@@ -344,7 +339,6 @@
         }
         .filter-pill.down-pill.active { background: #7f1d1d; border-color: #ef4444; }
         .filter-pill.pm-pill.active { background: #b45309; border-color: #f59e0b; }
-        .filter-pill.tech-pill.active { background: #065f46; border-color: #10b981; color: #fff; }
         #coord-display {
             background: #070d14; border: 1px solid #1e293b; padding: 7px; border-radius: 6px; font-family: monospace; color: #38bdf8; font-size: 12px; text-align: center;
         }
@@ -376,127 +370,10 @@
         .note-entry { border-bottom: 1px dotted #1f2d3d; padding-bottom: 4px; }
         .note-timestamp { color: #38bdf8; font-size: 9.5px; font-weight: bold; }
         @keyframes pmPulse { 0% { r: 7px; opacity: 1; } 50% { r: 13px; opacity: 0.3; } 100% { r: 7px; opacity: 1; } }
-        @keyframes searchBeacon { 0% { r: 12px; opacity: 0.95; } 50% { r: 24px; opacity: 0.25; } 100% { r: 12px; opacity: 0.95; } }
         .pm-overdue-pulse { animation: pmPulse 1.5s infinite ease-in-out; stroke: #ef4444; stroke-width: 2; fill: none; }
         .pm-due-pulse { animation: pmPulse 2s infinite ease-in-out; stroke: #f59e0b; stroke-width: 2; fill: none; }
-        .search-beacon-ring { animation: searchBeacon 1.3s infinite ease-in-out; stroke: #38bdf8; stroke-width: 3; fill: none; pointer-events: none; }
         .loto-step { display: flex; align-items: center; gap: 8px; font-size: 12px; border-bottom: 1px solid #1f2d3d; padding: 6px 0; }
         .action-item-row { display: flex; align-items: center; gap: 8px; font-size: 12px; border-bottom: 1px solid #1f2d3d; padding: 4px 0; }
-
-        /* ==========================================
-           NEW TECH ONBOARDING & WAYFINDING STYLES
-           ========================================== */
-        #tech-quick-card {
-            display: none;
-            position: absolute;
-            bottom: 16px;
-            left: 16px;
-            width: 440px;
-            max-width: calc(100% - 76px);
-            max-height: 78vh;
-            overflow-y: auto;
-            background: rgba(17, 27, 39, 0.97);
-            border: 2px solid #38bdf8;
-            border-radius: 12px;
-            padding: 12px 14px;
-            z-index: 28;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.85);
-            flex-direction: column;
-            gap: 8px;
-        }
-        @media (max-width: 768px) {
-            #tech-quick-card {
-                bottom: 66px;
-                left: 10px;
-                right: 10px;
-                width: auto;
-                max-width: none;
-                max-height: 55vh;
-            }
-        }
-        .tqc-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 10.5px;
-            font-weight: bold;
-            background: #070d14;
-            border: 1px solid #334155;
-            color: #e2e8f0;
-        }
-        .tqc-section {
-            background: #070d14;
-            border: 1px solid #1e293b;
-            border-radius: 8px;
-            padding: 8px;
-            font-size: 11.5px;
-        }
-        .tqc-section-title {
-            color: #38bdf8;
-            font-weight: bold;
-            font-size: 11px;
-            margin-bottom: 4px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        #map-legend-box {
-            display: none;
-            position: absolute;
-            top: 54px;
-            left: 10px;
-            z-index: 18;
-            width: 265px;
-            max-height: 65vh;
-            overflow-y: auto;
-            background: rgba(17, 27, 39, 0.96);
-            border: 1px solid #38bdf8;
-            border-radius: 10px;
-            padding: 10px;
-            font-size: 11px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.75);
-        }
-        .legend-row {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 3px 0;
-            color: #cbd5e1;
-        }
-        .legend-swatch {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            border: 1px solid #fff;
-        }
-        #building-tour-banner {
-            display: none;
-            position: absolute;
-            top: 56px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 32;
-            width: 440px;
-            max-width: calc(100% - 24px);
-            background: rgba(15, 23, 42, 0.98);
-            border: 2px solid #10b981;
-            border-radius: 12px;
-            padding: 12px 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-        }
-        .part-result-card {
-            background: #0b131d;
-            border: 1px solid #1e293b;
-            border-radius: 6px;
-            padding: 6px 8px;
-            font-size: 11px;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
     </style>
 </head>
 <body>
@@ -507,53 +384,21 @@
     <div id="sidebar" class="collapsed">
         <div style="display:flex; justify-content:space-between; align-items:center;">
             <h2>Site & Layout Builder</h2>
-            <span id="modeHeaderBadge" style="font-size:10px; background:#0284c7; color:#fff; padding:2px 7px; border-radius:10px; font-weight:bold;">BUILDER PRO</span>
+            <span style="font-size:10px; background:#0284c7; color:#fff; padding:2px 7px; border-radius:10px; font-weight:bold;">BUILDER PRO</span>
         </div>
         
         <div>
-            <label>🔍 Search Assets, Parts, Cage Bins, PLC or E-Stop</label>
+            <label>🔍 Asset Search / QR Scanner</label>
             <div style="display: flex; gap: 6px;">
-                <input type="text" id="assetSearchInput" placeholder="Name, Part #, Cage Bin, PLC, E-Stop..." oninput="handleSearch(this.value)">
+                <input type="text" id="assetSearchInput" placeholder="Search Asset Name, Tag ID, PLC..." oninput="handleSearch(this.value)">
                 <button id="clearSearchBtn" onclick="clearSearch()" title="Clear Search" style="display:none; width: auto; padding: 6px 10px; font-size: 12px;">✕</button>
                 <button onclick="openScannerModal()" style="width: auto; padding: 6px 12px; font-size: 12px;">📷 Scan</button>
             </div>
-            <div id="searchNavBar" style="display:none; margin-top:5px; gap:5px; align-items:center; justify-content:space-between; background:#070d14; border:1px solid #38bdf8; border-radius:6px; padding:5px 8px;">
-                <span id="searchMatchCounter" style="font-size:11px; color:#38bdf8; font-weight:bold;">0 matches</span>
-                <div style="display:flex; gap:4px;">
-                    <button class="mini-btn" onclick="jumpToNextSearchMatch(-1)">◀ Prev</button>
-                    <button class="mini-btn" onclick="jumpToNextSearchMatch(1)">Next ▶</button>
-                    <button class="mini-btn" onclick="centerOnCurrentMatch()">🎯 Center</button>
-                </div>
-            </div>
         </div>
-
-        <!-- NEW TECH WAYFINDING & ORIENTATION BAR -->
-        <div class="builder-box" style="border-color:#10b981;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <label style="color:#10b981; font-weight:bold;">🧭 New Tech Floor Guide & Wayfinding</label>
-                <button class="mini-btn" onclick="startBuildingTour()" style="border-color:#10b981; color:#34d399;">🚀 Building Tour</button>
-            </div>
-            <div style="display:flex; gap:5px; align-items:center;">
-                <select id="wayfindingOriginSelect" onchange="updateWayfindingOrigin()" style="flex:1; min-height:30px; padding:4px 6px; font-size:11px;">
-                    <option value="CAGE_DEFAULT">Start: Main Maintenance Cage (Col 2, Row B)</option>
-                </select>
-                <button class="mini-btn" id="clearRouteBtn" onclick="clearWayfindingRoute()" style="display:none; border-color:#ef4444; color:#fca5a5;">Clear Path</button>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; flex:1;">
-                    <input type="checkbox" id="alwaysLabelsToggle" onchange="render()" style="width:auto; margin:0; min-height:auto; transform: scale(1.1);">
-                    <span style="color:#e2e8f0; font-weight:bold;">🏷️ Always-On Labels</span>
-                </label>
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; flex:1;">
-                    <input type="checkbox" id="estopOverlayToggle" onchange="render()" style="width:auto; margin:0; min-height:auto; transform: scale(1.1);">
-                    <span style="color:#fbbf24; font-weight:bold;">⚡ E-Stop Zones</span>
-                </label>
-            </div>
-        </div>
-
         <div id="coord-display">Col: -- | Row: --</div>
         <div id="dist-result-display">Click 2 points to measure distance</div>
         <div id="sync-status">Connecting to Firebase...</div>
+
         <!-- SELECTION INSPECTOR, ALIGNMENT, LAYER MOVE & BULK EDIT -->
         <div id="selection-inspector-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -602,8 +447,9 @@
                 </div>
             </div>
         </div>
+
         <!-- BUILDER HISTORY, BACKUP & PRECISION TOGGLES -->
-        <div class="builder-box" id="builderHistoryBox">
+        <div class="builder-box">
             <div style="display: flex; gap: 6px;">
                 <button id="undoBtn" onclick="undoLayout()" disabled style="flex:1; font-size:11px; padding:6px; min-height:34px;" title="Undo (Ctrl+Z)">↩️ Undo (0)</button>
                 <button id="redoBtn" onclick="redoLayout()" disabled style="flex:1; font-size:11px; padding:6px; min-height:34px;" title="Redo (Ctrl+Y)">↪️ Redo (0)</button>
@@ -665,24 +511,22 @@
             </div>
         </div>
         <div>
-            <label>Interaction Mode <span style="color:#64748b;">(Use Field Tech mode for safe floor walk-throughs)</span></label>
+            <label>Interaction Mode <span style="color:#64748b;">(Shift+Click multi-select, Arrows nudge, Del removes)</span></label>
             <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
                 <div style="display: flex; gap: 6px;">
-                    <button id="modeTechBtn" class="mode-btn" style="flex:1;" onclick="setMode('tech')" title="Safe read-only floor guide with quick info cards">👷 Field Tech</button>
-                    <button id="modeEditBtn" class="mode-btn active" style="flex:1;" onclick="setMode('edit')">✋ Builder Edit</button>
+                    <button id="modeEditBtn" class="mode-btn active" style="flex:1;" onclick="setMode('edit')">✋ Edit (Drag)</button>
+                    <button id="modePanBtn" class="mode-btn" style="flex:1;" onclick="setMode('pan')">🗺️ Pan / Inspect</button>
                 </div>
                 <div style="display: flex; gap: 6px;">
-                    <button id="modePanBtn" class="mode-btn" style="flex:1;" onclick="setMode('pan')">🗺️ Pan / Modal</button>
                     <button id="modeCalcBtn" class="mode-btn" style="flex:1;" onclick="setMode('calc')">📏 Measure</button>
-                    <button onclick="openARModal()" class="mode-btn" style="flex:1; background:#0284c7; color:#fff; border-color:#38bdf8;">🕶️ AR</button>
+                    <button onclick="openARModal()" class="mode-btn" style="flex:1; background:#0284c7; color:#fff; border-color:#38bdf8;">🕶️ AR View</button>
                 </div>
             </div>
         </div>
         <button onclick="exportDataToCSV()" style="background: #0284c7; color: #fff; margin-top: 2px; min-height: 38px;">📊 Export Asset Inventory (CSV)</button>
         <hr style="border-color: #1e293b; margin: 4px 0;">
         <div class="tab-bar">
-            <button class="tab-btn active" id="tabPartsBtn" onclick="switchTab('parts')">Parts/Bins</button>
-            <button class="tab-btn" id="tabDeptBtn" onclick="switchTab('dept')">Zones</button>
+            <button class="tab-btn active" id="tabDeptBtn" onclick="switchTab('dept')">Zones</button>
             <button class="tab-btn" id="tabLineBtn" onclick="switchTab('line')">Lines</button>
             <button class="tab-btn" id="tabAssetBtn" onclick="switchTab('asset')">Assets</button>
             <button class="tab-btn" id="tabTechBtn" onclick="switchTab('tech')">Tech Log</button>
@@ -690,17 +534,8 @@
             <button class="tab-btn" id="tabSafetyBtn" onclick="switchTab('safety')">Safety</button>
             <button class="tab-btn" id="tabTomBtn" onclick="switchTab('tom')">Tom Team</button>
         </div>
-        <!-- CAGE SPARE PARTS & BIN FINDER PANEL -->
-        <div id="panelParts" class="panel active">
-            <h3>📦 Cage Spare Parts & Bin Directory</h3>
-            <div style="font-size:11px; color:#94a3b8;">
-                Find which shelf/bin holds a part in the Maintenance Cage and jump straight to the machine on the floor.
-            </div>
-            <input type="text" id="partsDirFilter" placeholder="Filter by part name, SKU, bin, or machine..." oninput="renderPartsDirectory()">
-            <div id="partsDirectoryList" style="display:flex; flex-direction:column; gap:6px; max-height:310px; overflow-y:auto;"></div>
-        </div>
         <!-- ZONES PANEL -->
-        <div id="panelDept" class="panel">
+        <div id="panelDept" class="panel active">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h3>Zone / Yard Management</h3>
                 <button id="pickZoneCoordBtn" onclick="startPickCoords('zone')" style="width:auto; padding:4px 10px; font-size:11px; background:#0284c7; color:#fff; min-height:30px;">📍 Pick Coords</button>
@@ -708,7 +543,6 @@
             <div class="builder-box">
                 <label style="color:#38bdf8; font-weight:bold;">🏗️ Structural Presets (Tap to Fill & Pick)</label>
                 <div class="stamp-grid">
-                    <button class="stamp-chip" onclick="applyZonePreset('Main Maintenance Cage', 'general', 4, 3, 'Landmark', 'Home Base')">🧰 Maint Cage</button>
                     <button class="stamp-chip" onclick="applyZonePreset('Perimeter Wall 1', 'general', 10, 0.5, 'Wall Segment', 'Perimeter')">🧱 Perimeter Wall</button>
                     <button class="stamp-chip" onclick="applyZonePreset('Fire Wall 1', 'general', 8, 0.5, 'Fire / Demising Wall', '2-Hr Rated')">🔥 Fire Wall</button>
                     <button class="stamp-chip" onclick="applyZonePreset('Column Line 1', 'general', 0.5, 0.5, 'Structural Column', 'Steel Bay')">🏛️ Column</button>
@@ -965,8 +799,6 @@
     <div id="canvas-container">
         <!-- EMERGENCY QUICK-FILTER FLOATING PILLS -->
         <div id="quick-filter-bar">
-            <button class="filter-pill tech-pill" id="quickTechModePill" onclick="toggleQuickTechMode()">👷 Safe Tech View: OFF</button>
-            <button class="filter-pill" id="legendTogglePill" onclick="toggleLegendBox()">🗺️ Legend</button>
             <button class="filter-pill down-pill" data-filter="down" onclick="toggleQuickFilter('down')">🚨 Down Assets</button>
             <button class="filter-pill pm-pill" data-filter="pm_due" onclick="toggleQuickFilter('pm_due')">🔥 Overdue PMs</button>
             <button class="filter-pill" data-filter="parts_needed" onclick="toggleQuickFilter('parts_needed')">📦 Parts Needed</button>
@@ -975,73 +807,6 @@
             <button class="filter-pill active" data-filter="all" id="filterAllBtn" onclick="toggleQuickFilter('all')">Show All</button>
             <span id="activeFilterBadge" style="display:none; align-items:center; background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:5px 10px; border-radius:20px; font-size:10.5px; font-weight:bold;"></span>
         </div>
-
-        <!-- COLLAPSIBLE FLOOR LEGEND FOR NEW TECHS -->
-        <div id="map-legend-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:4px; margin-bottom:6px;">
-                <b style="color:#38bdf8;">🗺️ Building & Asset Legend</b>
-                <button class="mini-btn" onclick="toggleLegendBox()">✕</button>
-            </div>
-            <div style="color:#94a3b8; font-weight:bold; margin-bottom:3px;">Status Indicator Dot (Top-Right):</div>
-            <div class="legend-row"><span class="legend-swatch" style="background:#10b981;"></span> Operational</div>
-            <div class="legend-row"><span class="legend-swatch" style="background:#f59e0b;"></span> Under Maintenance</div>
-            <div class="legend-row"><span class="legend-swatch" style="background:#ef4444;"></span> Down / Inoperable</div>
-            <div style="color:#94a3b8; font-weight:bold; margin:6px 0 3px 0;">Conveyance & Tracing Lines:</div>
-            <div class="legend-row"><span style="width:18px; height:4px; background:#22d3ee; display:inline-block;"></span> Belted Conveyor (Solid)</div>
-            <div class="legend-row"><span style="width:18px; border-top:3px dashed #fbbf24; display:inline-block;"></span> Flex / Expandable (Dashed)</div>
-            <div class="legend-row"><span style="width:18px; border-top:3px dashed #10b981; display:inline-block;"></span> "Guide Me" Walking Path</div>
-            <div class="legend-row"><span style="width:18px; border-top:3px solid #f97316; display:inline-block;"></span> Power / Dependency Trace</div>
-            <div style="color:#94a3b8; font-weight:bold; margin:6px 0 3px 0;">Asset Ring Colors:</div>
-            <div id="legendCategoriesList"></div>
-        </div>
-
-        <!-- GUIDED NEW-TECH BUILDING TOUR BANNER -->
-        <div id="building-tour-banner">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <span id="tourStepHeader" style="color:#10b981; font-weight:bold; font-size:12px;">🚀 Building Tour (1 / 6)</span>
-                <button class="mini-btn" onclick="endBuildingTour()">End Tour ✕</button>
-            </div>
-            <div id="tourStepTitle" style="color:#fff; font-weight:bold; font-size:14px; margin-bottom:3px;">--</div>
-            <div id="tourStepDesc" style="color:#cbd5e1; font-size:11.5px; line-height:1.4; margin-bottom:8px;">--</div>
-            <div style="display:flex; justify-content:space-between; gap:6px;">
-                <button class="mini-btn" onclick="stepBuildingTour(-1)">◀ Previous Stop</button>
-                <button class="mini-btn" style="background:#0284c7; color:#fff; border-color:#38bdf8;" onclick="stepBuildingTour(1)">Next Stop ▶</button>
-            </div>
-        </div>
-
-        <!-- TECH QUICK-PREVIEW BOTTOM CARD -->
-        <div id="tech-quick-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <div style="display:flex; gap:10px; align-items:center;">
-                    <img id="tqcPhotoThumb" src="" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid #38bdf8; cursor:pointer;" onclick="openTqcPhotoLightbox()">
-                    <div>
-                        <div id="tqcTitle" style="color:#fff; font-weight:bold; font-size:14px;">--</div>
-                        <div id="tqcLandmark" style="color:#38bdf8; font-size:11px; margin-top:2px;">--</div>
-                        <div id="tqcBadges" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;"></div>
-                    </div>
-                </div>
-                <button class="mini-btn" onclick="closeTechQuickCard()">✕</button>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:5px;">
-                <button class="mini-btn" style="border-color:#10b981; color:#34d399;" onclick="guideToQuickCardItem()">🧭 Guide Me Here</button>
-                <button class="mini-btn" style="border-color:#f97316; color:#fdba74;" onclick="tracePowerForQuickCardItem()">⚡ Trace Power</button>
-                <button class="mini-btn" id="tqcManualBtn" style="display:none; border-color:#38bdf8; color:#38bdf8;" onclick="openTqcManual()">📄 Manual / Schematic</button>
-                <button class="mini-btn" style="margin-left:auto; background:#1e293b;" onclick="openFullEditorFromQuickCard()">⚙️ Full Details / Edit</button>
-            </div>
-            <div id="tqcLotoBox" class="tqc-section" style="display:none;">
-                <div class="tqc-section-title"><span>🔒 LOTO Isolation Steps</span><span id="tqcLotoCount" style="color:#94a3b8;"></span></div>
-                <div id="tqcLotoList"></div>
-            </div>
-            <div id="tqcPartsBox" class="tqc-section" style="display:none;">
-                <div class="tqc-section-title"><span>📦 Spare Parts & Cage Bin Locations</span></div>
-                <div id="tqcPartsList" style="display:flex; flex-direction:column; gap:3px;"></div>
-            </div>
-            <div id="tqcNotesBox" class="tqc-section" style="display:none;">
-                <div class="tqc-section-title"><span>📋 Key Specs & Open Tickets</span></div>
-                <div id="tqcNotesList" style="color:#cbd5e1;"></div>
-            </div>
-        </div>
-
         <!-- REMOTE MULTI-BUILDER SYNC NOTICE -->
         <div id="remote-sync-banner">🔄 Layout synced from co-builder</div>
         <!-- FLOATING DRAWING BAR FOR CANVAS -->
@@ -1066,10 +831,9 @@
         </div>
         <!-- MOBILE FLOATING BOTTOM TOOLBAR -->
         <div id="mobile-bottom-toolbar">
-            <button class="mob-tool-btn" id="mobTechBtn" onclick="setMode('tech')">👷 Tech</button>
             <button class="mob-tool-btn active" id="mobEditBtn" onclick="setMode('edit')">✋ Drag</button>
             <button class="mob-tool-btn" id="mobPanBtn" onclick="setMode('pan')">🗺️ Pan</button>
-            <button class="mob-tool-btn" id="mobCalcBtn" onclick="setMode('calc')">📏 Dist</button>
+            <button class="mob-tool-btn" id="mobCalcBtn" onclick="setMode('calc')">📏 Measure</button>
             <button class="mob-tool-btn" onclick="openARModal()">🕶️ AR</button>
         </div>
         <svg id="layoutSvg" width="2200" height="1400">
@@ -1248,9 +1012,10 @@
             </div>
             <div class="modal-body" style="position: relative; padding: 0; background: #000; flex-grow: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                 <div id="ar-video-container" style="width: 100%; height: 100%;"></div>
-                <div id="arHudCard" style="position: absolute; top: 15px; left: 15px; background: rgba(17,27,39,0.9); border: 1px solid #38bdf8; padding: 8px 12px; border-radius: 6px; pointer-events: none;">
-                    <div style="color: #38bdf8; font-weight: bold; font-size: 11px;">Point Camera at Asset QR Tag</div>
-                    <div style="color: #10b981; font-size: 10px;">Scans ID, opens Quick Card & centers map</div>
+                <div style="position: absolute; top: 15px; left: 15px; background: rgba(17,27,39,0.85); border: 1px solid #38bdf8; padding: 8px 12px; border-radius: 6px; pointer-events: none;">
+                    <div style="color: #38bdf8; font-weight: bold; font-size: 11px;">OPEX UIS Sure Sort #1</div>
+                    <div style="color: #10b981; font-size: 10px;">Status: Operational | Runtime: 3,120 hrs</div>
+                    <div style="color: #f59e0b; font-size: 9px;">PLC Node: PLC-UIS-01 (192.168.1.101)</div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1367,13 +1132,10 @@
         const maxRow = 20;
         const buildingCols = 30; 
         const buildingRows = 13; 
-        const urlParams = new URLSearchParams(window.location.search);
-        let currentMode = urlParams.get('mode') === 'tech' ? 'tech' : 'edit'; 
-        let currentTab = 'parts'; 
+        let currentMode = 'edit'; 
+        let currentTab = 'dept'; 
         let currentLayer = 'ground'; 
         let searchQuery = '';
-        let searchMatches = [];
-        let currentMatchIndex = 0;
         let showHeatmap = false;
         let activeQuickFilter = 'all';
         let html5QrCode = null;
@@ -1387,16 +1149,13 @@
         let lastMouseLocal = null;
         let activeTemplatePreset = null;
         let copiedAssetDetails = null;
-        let wayfindingTargetId = null;
-        let tracedPowerAssetId = null;
-        let quickCardElementId = null;
-        let activeTourIndex = -1;
         const clientSessionId = "builder_" + Math.random().toString(36).substring(2, 10);
         let undoStack = [];
         let redoStack = [];
         const MAX_HISTORY = 30;
         let saveDebounceTimer = null;
-        let lastLocalWriteToken = 0;
+        let isLocalWriting = false;
+
         const assetTemplates = {
             uis_node: {
                 category: "OPEX UIS Sorter",
@@ -1489,6 +1248,7 @@
                 spreadsheetData: [{ key: "Area", value: "Dock Door" }]
             }
         };
+
         const zoneStyles = {
             uis_cell: { fill: "#db2777", stroke: "#f472b6", opacity: 0.32 },
             atr_cell: { fill: "#7c3aed", stroke: "#a78bfa", opacity: 0.32 },
@@ -1498,45 +1258,6 @@
             mezzanine: { fill: "#0d9488", stroke: "#2dd4bf", opacity: 0.30 },
             general: { fill: "#0284c7", stroke: "#38bdf8", opacity: 0.35 }
         };
-        const estopPalette = ["#f59e0b", "#ec4899", "#22d3ee", "#a855f7", "#10b981", "#f97316", "#60a5fa"];
-        const buildingTourStops = [
-            {
-                title: "1. Ground Floor & Building Grid Orientation",
-                layer: "ground",
-                x: 15, y: 6.5, scale: 0.85,
-                desc: "Rows run A (South Wall) to N (North Wall), and Columns run 1 to 30 West-to-East (~25 ft per grid square). Use the 'Guide Me' button on any asset to draw a walking line from the Maintenance Cage."
-            },
-            {
-                title: "2. OPEX UIS Sorter System",
-                layer: "uis_sorter",
-                x: 11, y: 5, scale: 1.15,
-                desc: "Houses the OPEX Sure Sort frames, iBOT wireless vehicles, and 6-sided scan tunnels. Tap any node to view LOTO isolation steps, PLC IP addresses, and cage bin locations for replacement iBOT parts."
-            },
-            {
-                title: "3. ATR Tote Retrieval & Mezzanine",
-                layer: "atr_retrieval",
-                x: 15, y: 6, scale: 1.05,
-                desc: "Automated Tote Retrieval cells and upper mezzanine structures. Toggle 'Ghost Ground Layer' in the sidebar if you need to see how upper-level equipment lines up over ground floor bays."
-            },
-            {
-                title: "4. Conveyance Lines (Belted vs. Flex)",
-                layer: "conveyance",
-                x: 15, y: 6.5, scale: 1.0,
-                desc: "Solid cyan lines indicate fixed belted/MDR runs; dashed yellow lines indicate extendable flex conveyors. Use 'Trace Power' on any drive to see its upstream disconnect panel."
-            },
-            {
-                title: "5. LOTO Isolation & E-Stop Zones",
-                layer: "loto",
-                x: 15, y: 6.5, scale: 0.95,
-                desc: "Shows dedicated Lockout/Tagout isolation points. Toggle 'E-Stop Zones' in the sidebar to color-code machines sharing the same E-Stop safety relay circuit."
-            },
-            {
-                title: "6. Emergency Shutoffs (Sprinkler, Water, Gas) & Dock Doors",
-                layer: "sprinkler",
-                x: 15, y: 6.5, scale: 0.9,
-                desc: "Switch between Sprinkler, Water, Gas, HVAC, and Dock Doors layers in the sidebar—or tap the floating 'Water Shutoffs' / 'Down Assets' pills at the top of the map during an urgent call."
-            }
-        ];
         let categories = [
             { name: "OPEX UIS Sorter", color: "#ec4899" },
             { name: "ATR Tote Retrieval", color: "#8b5cf6" },
@@ -1591,14 +1312,6 @@
         const overlayToolsLayer = document.getElementById("overlay-tools-layer");
         const syncStatus = document.getElementById("sync-status");
 
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, "&")
-                .replace(/</g, "<")
-                .replace(/>/g, ">")
-                .replace(/"/g, """)
-                .replace(/'/g, "'");
-        }
         function triggerHaptic(duration = 20) {
             if (navigator.vibrate) navigator.vibrate(duration);
         }
@@ -1606,371 +1319,7 @@
             triggerHaptic(15);
             document.getElementById("sidebar").classList.toggle("collapsed");
         };
-        /* ==========================================
-           NEW TECH: WAYFINDING, LANDMARKS & QUICK CARD
-           ========================================== */
-        function getElementCenterGrid(el) {
-            if (!el) return { x: 2, y: 2 };
-            if (el.type === 'conveyance_line' && Array.isArray(el.points) && el.points.length > 0) {
-                const mid = el.points[Math.floor(el.points.length / 2)];
-                return { x: mid.x, y: mid.y };
-            }
-            if (el.type === 'asset') {
-                return { x: (el.x || 0) + 0.5, y: (el.y || 0) + 0.5 };
-            }
-            return {
-                x: (el.x || 0) + ((el.w || 1) / 2),
-                y: (el.y || 0) + ((el.h || 1) / 2)
-            };
-        }
-        function getPlainEnglishLocation(el) {
-            const pt = getElementCenterGrid(el);
-            const rLab = getRowLabel(Math.floor(pt.y));
-            const cNum = (pt.x + 1).toFixed(1);
-            let nearestLandmark = null;
-            let bestDist = Infinity;
-            elements.forEach(other => {
-                if (other.id === el.id) return;
-                const isAnchor = other.type !== 'asset' && other.type !== 'conveyance_line';
-                if (!isAnchor) return;
-                const oPt = getElementCenterGrid(other);
-                const d = Math.hypot(pt.x - oPt.x, pt.y - oPt.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    nearestLandmark = { el: other, pt: oPt, dist: d };
-                }
-            });
-            let base = `Grid Row ${rLab}, Col ${cNum} (${(el.layer || 'ground').toUpperCase()})`;
-            if (nearestLandmark && nearestLandmark.dist <= 16) {
-                const dx = pt.x - nearestLandmark.pt.x;
-                const dy = pt.y - nearestLandmark.pt.y;
-                if (nearestLandmark.dist < 1.2) {
-                    base += ` • Inside ${nearestLandmark.el.name}`;
-                } else {
-                    const ns = Math.abs(dy) > 0.6 ? (dy < 0 ? "South" : "North") : "";
-                    const ew = Math.abs(dx) > 0.6 ? (dx > 0 ? "East" : "West") : "";
-                    const dir = [ns, ew].filter(Boolean).join("-") || "near";
-                    base += ` • ~${Math.round(nearestLandmark.dist * 25)} ft ${dir} of ${nearestLandmark.el.name}`;
-                }
-            }
-            return base;
-        }
-        function populateWayfindingOrigins() {
-            const select = document.getElementById("wayfindingOriginSelect");
-            if (!select) return;
-            const prev = select.value;
-            select.innerHTML = '<option value="CAGE_DEFAULT">Start: Main Maintenance Cage (Col 2, Row B)</option>';
-            elements.forEach(el => {
-                const opt = document.createElement("option");
-                opt.value = String(el.id);
-                opt.textContent = `Start: ${el.name} (${el.layer || 'ground'})`;
-                select.appendChild(opt);
-            });
-            const cageMatch = elements.find(e => (e.name || '').toLowerCase().includes('maintenance cage') || (e.name || '').toLowerCase().includes('maint cage'));
-            if (prev && Array.from(select.options).some(o => o.value === prev)) {
-                select.value = prev;
-            } else if (cageMatch) {
-                select.value = String(cageMatch.id);
-            }
-        }
-        function getWayfindingOriginPoint() {
-            const val = document.getElementById("wayfindingOriginSelect")?.value;
-            if (val && val !== "CAGE_DEFAULT") {
-                const found = elements.find(e => String(e.id) === val);
-                if (found) return getElementCenterGrid(found);
-            }
-            const cageMatch = elements.find(e => (e.name || '').toLowerCase().includes('maintenance cage') || (e.name || '').toLowerCase().includes('maint cage'));
-            if (cageMatch) return getElementCenterGrid(cageMatch);
-            return { x: 1.5, y: 1.5 };
-        }
-        window.updateWayfindingOrigin = function() {
-            renderOverlays();
-        };
-        window.clearWayfindingRoute = function() {
-            wayfindingTargetId = null;
-            tracedPowerAssetId = null;
-            const btn = document.getElementById("clearRouteBtn");
-            if (btn) btn.style.display = "none";
-            render();
-        };
-        function centerViewportOnGridPoint(gx, gy, targetScale = null) {
-            const rect = container.getBoundingClientRect();
-            const scale = targetScale || Math.max(viewTransform.scale, 1.15);
-            viewTransform.scale = scale;
-            viewTransform.x = (rect.width / 2) - (gx * gridSize * scale);
-            viewTransform.y = (rect.height / 2) - (gy * gridSize * scale);
-            updateTransformString();
-            render();
-        }
-        window.focusAndGuideToElement = function(elId, drawRoute = true) {
-            const el = elements.find(item => item.id === elId);
-            if (!el) return;
-            const targetLayer = el.layer || 'ground';
-            if (currentLayer !== 'assets' && currentLayer !== targetLayer) {
-                switchLayer(targetLayer);
-            }
-            setSelection(el.id, false);
-            if (drawRoute) {
-                wayfindingTargetId = el.id;
-                const btn = document.getElementById("clearRouteBtn");
-                if (btn) btn.style.display = "inline-block";
-            }
-            const pt = getElementCenterGrid(el);
-            centerViewportOnGridPoint(pt.x, pt.y, 1.2);
-            if (currentMode === 'tech') {
-                openTechQuickCard(el);
-            }
-        };
-        window.openTechQuickCard = function(el) {
-            if (!el) return;
-            quickCardElementId = el.id;
-            setSelection(el.id, false);
-            const card = document.getElementById("tech-quick-card");
-            document.getElementById("tqcTitle").textContent = `${el.emoji || (el.type === 'conveyance_line' ? '〰️' : '📍')} ${el.name}`;
-            document.getElementById("tqcLandmark").textContent = getPlainEnglishLocation(el);
 
-            const thumb = document.getElementById("tqcPhotoThumb");
-            if (Array.isArray(el.photos) && el.photos.length > 0) {
-                thumb.src = el.photos[0];
-                thumb.style.display = "block";
-            } else {
-                thumb.style.display = "none";
-            }
-
-            const manualBtn = document.getElementById("tqcManualBtn");
-            manualBtn.style.display = el.manualUrl ? "inline-block" : "none";
-
-            const badgesEl = document.getElementById("tqcBadges");
-            const badges = [];
-            if (el.type === 'asset') {
-                const st = el.status || 'operational';
-                const stColor = getStatusColor(st);
-                badges.push(`<span class="tqc-badge" style="border-color:${stColor}; color:${stColor};">● ${st.toUpperCase()}</span>`);
-                if (el.category) badges.push(`<span class="tqc-badge">${escapeHtml(el.category)}</span>`);
-                if (el.plcNode) badges.push(`<span class="tqc-badge" style="color:#38bdf8;">PLC: ${escapeHtml(el.plcNode)}</span>`);
-                if (el.estopZone) badges.push(`<span class="tqc-badge" style="color:#fbbf24;">⚡ ${escapeHtml(el.estopZone)}</span>`);
-                if (el.utilityDraw) badges.push(`<span class="tqc-badge">${escapeHtml(el.utilityDraw)}</span>`);
-                if (el.partsNeeded) badges.push(`<span class="tqc-badge" style="border-color:#ef4444; color:#fca5a5;">📦 Parts Waiting</span>`);
-            } else if (el.type === 'conveyance_line') {
-                const units = computeLineTotalUnits(el.points || []);
-                badges.push(`<span class="tqc-badge">${el.conveyanceType === 'flex' ? 'Flex Conveyor' : 'Belted Conveyor'}</span>`);
-                badges.push(`<span class="tqc-badge">~${Math.round(units * 25)} ft span</span>`);
-            } else {
-                badges.push(`<span class="tqc-badge">Zone / Area (${el.w} × ${el.h})</span>`);
-            }
-            badgesEl.innerHTML = badges.join("");
-
-            // LOTO Section
-            const lotoBox = document.getElementById("tqcLotoBox");
-            const lotoList = document.getElementById("tqcLotoList");
-            if (el.type === 'asset' && Array.isArray(el.lotoSteps) && el.lotoSteps.length > 0) {
-                lotoBox.style.display = "block";
-                document.getElementById("tqcLotoCount").textContent = `${el.lotoSteps.length} step(s)`;
-                lotoList.innerHTML = el.lotoSteps.map((s, idx) => `
-                    <label style="display:flex; align-items:center; gap:7px; padding:3px 0; cursor:pointer; color:${s.done ? '#64748b' : '#f8fafc'};">
-                        <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTqcLotoStep(${el.id}, ${idx}, this.checked)" style="width:auto; margin:0; min-height:auto; transform:scale(1.15);">
-                        <span style="${s.done ? 'text-decoration:line-through;' : ''}">${idx + 1}. ${escapeHtml(s.step)}</span>
-                    </label>
-                `).join("");
-            } else {
-                lotoBox.style.display = "none";
-            }
-
-            // Spare Parts & Cage Bins Section
-            const partsBox = document.getElementById("tqcPartsBox");
-            const partsList = document.getElementById("tqcPartsList");
-            if (el.type === 'asset' && Array.isArray(el.spareParts) && el.spareParts.length > 0) {
-                partsBox.style.display = "block";
-                partsList.innerHTML = el.spareParts.map(p => `
-                    <div style="display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted #1e293b; padding-bottom:2px;">
-                        <span style="color:#e2e8f0;"><b>${escapeHtml(p.partName)}</b> (${escapeHtml(p.partNum || 'N/A')})</span>
-                        <span style="color:#10b981; font-weight:bold;">📍 ${escapeHtml(p.binLoc || 'Cage')}</span>
-                    </div>
-                `).join("");
-            } else {
-                partsBox.style.display = "none";
-            }
-
-            // Specs & Open Tickets
-            const notesBox = document.getElementById("tqcNotesBox");
-            const notesList = document.getElementById("tqcNotesList");
-            const extraLines = [];
-            if (el.parentId) {
-                const parentEl = elements.find(p => String(p.id) === String(el.parentId));
-                if (parentEl) extraLines.push(`<div>🔌 <b>Fed From:</b> ${escapeHtml(parentEl.name)}</div>`);
-            }
-            if (el.lube) extraLines.push(`<div>🛢️ <b>Lube:</b> ${escapeHtml(el.lube)}</div>`);
-            if (Array.isArray(el.spreadsheetData)) {
-                el.spreadsheetData.slice(0, 3).forEach(r => {
-                    if (r.key && r.value) extraLines.push(`<div>• <b>${escapeHtml(r.key)}:</b> ${escapeHtml(r.value)}</div>`);
-                });
-            }
-            if (Array.isArray(el.workTickets) && el.workTickets.length > 0) {
-                el.workTickets.forEach(t => {
-                    extraLines.push(`<div style="color:#fbbf24; margin-top:2px;">🛠️ <b>[${escapeHtml(t.priority)}]</b> ${escapeHtml(t.desc)}</div>`);
-                });
-            }
-            if (extraLines.length > 0) {
-                notesBox.style.display = "block";
-                notesList.innerHTML = extraLines.join("");
-            } else {
-                notesBox.style.display = "none";
-            }
-
-            card.style.display = "flex";
-            render();
-        };
-        window.closeTechQuickCard = function() {
-            quickCardElementId = null;
-            document.getElementById("tech-quick-card").style.display = "none";
-        };
-        window.toggleTqcLotoStep = function(elId, idx, checked) {
-            const el = elements.find(item => item.id === elId);
-            if (el && el.lotoSteps && el.lotoSteps[idx]) {
-                el.lotoSteps[idx].done = checked;
-                openTechQuickCard(el);
-                saveToFirebase(true);
-            }
-        };
-        window.openTqcPhotoLightbox = function() {
-            const el = elements.find(item => item.id === quickCardElementId);
-            if (el && el.photos && el.photos.length > 0) {
-                openLightbox(el.photos[0], el.name);
-            }
-        };
-        window.openTqcManual = function() {
-            const el = elements.find(item => item.id === quickCardElementId);
-            if (el && el.manualUrl) window.open(el.manualUrl, "_blank");
-        };
-        window.guideToQuickCardItem = function() {
-            if (!quickCardElementId) return;
-            triggerHaptic(20);
-            focusAndGuideToElement(quickCardElementId, true);
-        };
-        window.tracePowerForQuickCardItem = function() {
-            if (!quickCardElementId) return;
-            triggerHaptic(20);
-            tracedPowerAssetId = tracedPowerAssetId === quickCardElementId ? null : quickCardElementId;
-            const btn = document.getElementById("clearRouteBtn");
-            if (btn) btn.style.display = (wayfindingTargetId || tracedPowerAssetId) ? "inline-block" : "none";
-            render();
-        };
-        window.openFullEditorFromQuickCard = function() {
-            const el = elements.find(item => item.id === quickCardElementId);
-            if (el) {
-                closeTechQuickCard();
-                openModal(el);
-            }
-        };
-        window.toggleQuickTechMode = function() {
-            setMode(currentMode === 'tech' ? 'edit' : 'tech');
-        };
-        window.toggleLegendBox = function() {
-            const box = document.getElementById("map-legend-box");
-            const pill = document.getElementById("legendTogglePill");
-            const isOpen = box.style.display === "block";
-            if (!isOpen) {
-                const listEl = document.getElementById("legendCategoriesList");
-                listEl.innerHTML = categories.map(c => `
-                    <div class="legend-row"><span class="legend-swatch" style="background:#111b27; border:2px solid ${escapeHtml(c.color)};"></span> ${escapeHtml(c.name)}</div>
-                `).join("");
-            }
-            box.style.display = isOpen ? "none" : "block";
-            pill.classList.toggle("active", !isOpen);
-        };
-        window.startBuildingTour = function() {
-            triggerHaptic(20);
-            activeTourIndex = 0;
-            if (window.innerWidth <= 768) {
-                document.getElementById("sidebar").classList.add("collapsed");
-            }
-            applyTourStop();
-        };
-        window.stepBuildingTour = function(delta) {
-            if (activeTourIndex < 0) return;
-            activeTourIndex = (activeTourIndex + delta + buildingTourStops.length) % buildingTourStops.length;
-            applyTourStop();
-        };
-        window.endBuildingTour = function() {
-            activeTourIndex = -1;
-            document.getElementById("building-tour-banner").style.display = "none";
-        };
-        function applyTourStop() {
-            const stop = buildingTourStops[activeTourIndex];
-            if (!stop) return;
-            const banner = document.getElementById("building-tour-banner");
-            banner.style.display = "block";
-            document.getElementById("tourStepHeader").textContent = `🚀 New Tech Building Tour (${activeTourIndex + 1} / ${buildingTourStops.length})`;
-            document.getElementById("tourStepTitle").textContent = stop.title;
-            document.getElementById("tourStepDesc").textContent = stop.desc;
-            switchLayer(stop.layer);
-            centerViewportOnGridPoint(stop.x, stop.y, stop.scale);
-        }
-        window.renderPartsDirectory = function() {
-            const box = document.getElementById("partsDirectoryList");
-            if (!box) return;
-            const q = (document.getElementById("partsDirFilter")?.value || "").trim().toLowerCase();
-            const entries = [];
-            elements.forEach(el => {
-                if (el.type === 'asset' && Array.isArray(el.spareParts)) {
-                    el.spareParts.forEach(part => {
-                        const hay = `${part.partName} ${part.partNum} ${part.binLoc} ${el.name} ${el.category}`.toLowerCase();
-                        if (!q || hay.includes(q)) {
-                            entries.push({ el, part });
-                        }
-                    });
-                }
-            });
-            if (entries.length === 0) {
-                box.innerHTML = `<div style="color:#64748b; font-style:italic; font-size:11px; padding:6px;">No matching spare parts found. Add parts inside any asset's BOM table.</div>`;
-                return;
-            }
-            box.innerHTML = entries.map(({ el, part }) => `
-                <div class="part-result-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                        <b style="color:#fff;">${escapeHtml(part.partName)}</b>
-                        <span style="color:#10b981; font-weight:bold;">📍 ${escapeHtml(part.binLoc || 'Cage')}</span>
-                    </div>
-                    <div style="color:#94a3b8; font-size:10.5px;">SKU: ${escapeHtml(part.partNum || 'N/A')} • Used on: <span style="color:#38bdf8;">${escapeHtml(el.name)}</span></div>
-                    <div style="display:flex; gap:5px; margin-top:2px;">
-                        <button class="mini-btn" onclick="focusAndGuideToElement(${el.id}, true)">🧭 Locate & Guide on Map</button>
-                    </div>
-                </div>
-            `).join("");
-        };
-        function getConnectedPowerChainIds(rootId) {
-            const connected = new Set();
-            if (!rootId) return connected;
-            connected.add(String(rootId));
-            // Walk upstream
-            let curr = elements.find(e => String(e.id) === String(rootId));
-            let guard = 0;
-            while (curr && curr.parentId && guard < 20) {
-                connected.add(String(curr.parentId));
-                curr = elements.find(e => String(e.id) === String(curr.parentId));
-                guard++;
-            }
-            // Walk downstream recursively
-            let added = true;
-            while (added) {
-                added = false;
-                elements.forEach(el => {
-                    if (el.parentId && connected.has(String(el.parentId)) && !connected.has(String(el.id))) {
-                        connected.add(String(el.id));
-                        added = true;
-                    }
-                });
-            }
-            return connected;
-        }
-        function getEstopZoneColor(zoneStr) {
-            if (!zoneStr) return null;
-            let hash = 0;
-            for (let i = 0; i < zoneStr.length; i++) {
-                hash = zoneStr.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            return estopPalette[Math.abs(hash) % estopPalette.length];
-        }
         /* ==========================================
            UNDO / REDO, SELECTION INSPECTOR & BULK OPS
            ========================================== */
@@ -2007,10 +1356,6 @@
         function updateSelectionInspector() {
             const box = document.getElementById("selection-inspector-box");
             if (!box) return;
-            if (currentMode === 'tech') {
-                box.style.display = "none";
-                return;
-            }
             const list = getSelectedElementsList();
             if (list.length === 0) {
                 box.style.display = "none";
@@ -2021,6 +1366,7 @@
             const metaEl = document.getElementById("selCoordsMeta");
             const bulkAssetBar = document.getElementById("selBulkAssetBar");
             const layerSelect = document.getElementById("selTargetLayer");
+
             if (list.length === 1) {
                 const el = list[0];
                 titleEl.textContent = `Selected: ${el.name}`;
@@ -2141,6 +1487,7 @@
             render();
             saveToFirebase(true);
         };
+
         window.undoLayout = function() {
             if (undoStack.length === 0) return;
             triggerHaptic(20);
@@ -2184,6 +1531,7 @@
             }
             updateHistoryButtons();
         }
+
         /* ==========================================
            CLONE / DUPLICATE & AUTO-INCREMENT HELPERS
            ========================================== */
@@ -2220,7 +1568,7 @@
             triggerHaptic(25);
             pushHistorySnapshot();
             const newIds = [];
-            idsToClone.forEach((id) => {
+            idsToClone.forEach((id, idx) => {
                 const src = elements.find(e => e.id === id);
                 if (src) {
                     const cloned = createClonedElement(src, 1);
@@ -2248,6 +1596,7 @@
             saveToFirebase(true);
             openModal(cloned);
         };
+
         /* ==========================================
            TEMPLATES, PICK COORDS & DETAIL COPY/PASTE
            ========================================== */
@@ -2287,7 +1636,7 @@
         };
         window.cancelPickCoords = function() {
             pickCoordTarget = null;
-            container.style.cursor = (currentMode === 'pan' || currentMode === 'tech') ? 'grab' : (currentMode === 'calc' || currentMode === 'draw_line' ? 'crosshair' : 'default');
+            container.style.cursor = currentMode === 'pan' ? 'grab' : (currentMode === 'calc' || currentMode === 'draw_line' ? 'crosshair' : 'default');
             document.getElementById("canvas-pick-banner").style.display = "none";
         };
         function updatePasteButtonState() {
@@ -2349,6 +1698,7 @@
                 targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
             }
         };
+
         /* ==========================================
            JSON BACKUP & RESTORE
            ========================================== */
@@ -2410,10 +1760,8 @@
                     if (parsed.tomActions) tomActions = parsed.tomActions;
                     populateCategoryDropdowns();
                     populateParentAssetDropdown();
-                    populateWayfindingOrigins();
                     populateAllShiftDropdowns();
                     renderAllActionLists();
-                    renderPartsDirectory();
                     render();
                     saveToFirebase(true);
                     triggerHaptic(30);
@@ -2425,6 +1773,7 @@
             reader.readAsText(file);
             event.target.value = "";
         };
+
         /* ==========================================
            VIEWPORT ZOOM & RESET
            ========================================== */
@@ -2439,14 +1788,13 @@
             viewTransform.x = centerX - (centerX - viewTransform.x) * (newScale / oldScale);
             viewTransform.y = centerY - (centerY - viewTransform.y) * (newScale / oldScale);
             updateTransformString();
-            render();
         };
         window.resetViewport = function() {
             triggerHaptic(15);
             viewTransform = { x: 250, y: 180, scale: 0.9 };
             updateTransformString();
-            render();
         };
+
         /* ==========================================
            REAL-TIME MULTI-BUILDER FIRESTORE SYNC
            ========================================== */
@@ -2474,19 +1822,13 @@
             if (data.tomActions) tomActions = data.tomActions;
             populateCategoryDropdowns();
             populateParentAssetDropdown();
-            populateWayfindingOrigins();
             populateAllShiftDropdowns();
             renderAllActionLists();
-            renderPartsDirectory();
             renderShiftLogs('tech', document.getElementById('techFilterSelect').value);
             renderShiftLogs('ops', document.getElementById('shiftFilterSelect').value);
             renderShiftLogs('safety', document.getElementById('safetyFilterSelect').value);
             renderShiftLogs('tom', document.getElementById('tomFilterSelect').value);
             updateSelectionInspector();
-            if (quickCardElementId) {
-                const refreshed = elements.find(e => e.id === quickCardElementId);
-                if (refreshed) openTechQuickCard(refreshed);
-            }
             render();
         }
         function showRemoteSyncNotice() {
@@ -2507,7 +1849,8 @@
                 }
                 const data = docSnap.data();
                 localStorage.setItem("cached_layout", JSON.stringify(data));
-                if (data.lastEditorId === clientSessionId && data.writeToken === lastLocalWriteToken) {
+                if (data.lastEditorId === clientSessionId && isLocalWriting) {
+                    isLocalWriting = false;
                     syncStatus.innerText = "Live Synced (Firebase)";
                     syncStatus.style.color = "#10b981";
                     return;
@@ -2536,9 +1879,8 @@
             syncStatus.innerText = immediate ? "Saving..." : "Pending save...";
             syncStatus.style.color = "#fbbf24";
             const execSave = async () => {
-                const token = Date.now() + Math.random();
-                lastLocalWriteToken = token;
                 try {
+                    isLocalWriting = true;
                     let layoutObject = {
                         elements: elements,
                         categories: categories,
@@ -2555,7 +1897,6 @@
                         safetyActions: safetyActions,
                         tomActions: tomActions,
                         lastEditorId: clientSessionId,
-                        writeToken: token,
                         updatedAt: new Date().toISOString()
                     };
                     localStorage.setItem("cached_layout", JSON.stringify(layoutObject));
@@ -2563,6 +1904,7 @@
                     syncStatus.innerText = "Live Synced (Firebase)";
                     syncStatus.style.color = "#10b981";
                 } catch (error) {
+                    isLocalWriting = false;
                     console.error("Error saving layout:", error);
                     syncStatus.innerText = "Saved Locally (Offline)";
                     syncStatus.style.color = "#f59e0b";
@@ -2574,6 +1916,7 @@
                 saveDebounceTimer = setTimeout(execSave, 550);
             }
         }
+
         /* ==========================================
            SHIFT LOGS & ACTION ITEMS
            ========================================== */
@@ -2710,13 +2053,13 @@
                 logsToDisplay = logsToDisplay.filter(s => s.shift === filterShift);
             }
             if (!logsToDisplay || logsToDisplay.length === 0) {
-                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No handover entries found for ${escapeHtml(filterShift)}.</span>`;
+                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No handover entries found for ${filterShift}.</span>`;
                 return;
             }
             logsToDisplay.forEach(s => {
                 let div = document.createElement("div");
                 div.className = "note-entry";
-                div.innerHTML = `<span class="note-timestamp">[${escapeHtml(s.time)}] ${escapeHtml(s.shift)}:</span> ${escapeHtml(s.note)}`;
+                div.innerHTML = `<span class="note-timestamp">[${s.time}] ${s.shift}:</span> ${s.note}`;
                 box.appendChild(div);
             });
         }
@@ -2773,7 +2116,7 @@
                 let div = document.createElement("div");
                 div.className = "action-item-row";
                 div.innerHTML = `<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleActionItem('${cat}', ${idx}, this.checked)" style="width:auto; margin:0; min-height:auto; transform: scale(1.2);">
-                <span style="${item.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'} flex:1;">${escapeHtml(item.text)}</span>
+                <span style="${item.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'} flex:1;">${item.text}</span>
                 <button onclick="deleteActionItem('${cat}', ${idx})" class="danger" style="width:auto; padding:2px 6px; font-size:10px; min-height:auto;">X</button>`;
                 box.appendChild(div);
             });
@@ -2796,12 +2139,12 @@
                     .timestamp { font-weight: bold; color: #0284c7; }
                     ul { padding-left: 20px; }
                 </style></head><body>
-                <h2>📋 ${catName} Shift Handover Summary (${escapeHtml(selectedShift)})</h2>
+                <h2>📋 ${catName} Shift Handover Summary (${selectedShift})</h2>
                 <p><b>Generated:</b> ${new Date().toLocaleString()}</p>
                 <h3>Pending Action Items</h3>
-                <ul>${actions.map(a => `<li>[${a.done ? 'X' : ' '}] ${escapeHtml(a.text)}</li>`).join('') || '<li>None</li>'}</ul>
+                <ul>${actions.map(a => `<li>[${a.done ? 'X' : ' '}] ${a.text}</li>`).join('') || '<li>None</li>'}</ul>
                 <h3>Shift Handover Notes</h3>
-                ${logs.map(l => `<div class="entry"><span class="timestamp">[${escapeHtml(l.time)}] ${escapeHtml(l.shift)}:</span> ${escapeHtml(l.note)}</div>`).join('') || '<p>No log entries found.</p>'}
+                ${logs.map(l => `<div class="entry"><span class="timestamp">[${l.time}] ${l.shift}:</span> ${l.note}</div>`).join('') || '<p>No log entries found.</p>'}
                 </body></html>
             `);
             printWin.document.close();
@@ -2830,7 +2173,7 @@
             let colNum = (el.x + 1).toFixed(1);
             let qrWin = window.open('', '_blank');
             qrWin.document.write(`
-                <html><head><title>Asset Label - ${escapeHtml(el.name)}</title>
+                <html><head><title>Asset Label - ${el.name}</title>
                 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"><\/script>
                 <style>
                     body { font-family: sans-serif; text-align: center; padding: 20px; }
@@ -2840,8 +2183,8 @@
                     canvas { margin-top: 10px; }
                 </style></head><body>
                 <div class="label-card">
-                    <h3>${escapeHtml(el.name)}</h3>
-                    <p><b>Category:</b> ${escapeHtml(el.category || 'N/A')}</p>
+                    <h3>${el.name}</h3>
+                    <p><b>Category:</b> ${el.category || 'N/A'}</p>
                     <p><b>Location:</b> Row ${rowLabel}, Col ${colNum}</p>
                     <p><b>ID:</b> ${el.id}</p>
                     <canvas id="qrCanvas"></canvas>
@@ -2854,8 +2197,9 @@
             `);
             qrWin.document.close();
         };
+
         /* ==========================================
-           SEARCH & QUICK-FILTER LOGIC (ENHANCED)
+           SEARCH & QUICK-FILTER LOGIC
            ========================================== */
         function updateFilterBadge(matchCount) {
             const badge = document.getElementById("activeFilterBadge");
@@ -2874,65 +2218,22 @@
             triggerHaptic(15);
             activeQuickFilter = filterType;
             document.querySelectorAll('.filter-pill').forEach(btn => {
-                if (btn.dataset.filter) {
-                    btn.classList.toggle('active', btn.dataset.filter === filterType);
-                }
+                btn.classList.toggle('active', btn.dataset.filter === filterType);
             });
             render();
         };
         window.handleSearch = function(val) {
             searchQuery = val.trim().toLowerCase();
             const clearBtn = document.getElementById("clearSearchBtn");
-            const navBar = document.getElementById("searchNavBar");
             if (clearBtn) clearBtn.style.display = searchQuery ? "inline-block" : "none";
-            if (!searchQuery) {
-                searchMatches = [];
-                currentMatchIndex = 0;
-                if (navBar) navBar.style.display = "none";
-                render();
-                return;
-            }
-            searchMatches = elements.filter(el => matchesSearch(el));
-            currentMatchIndex = 0;
-            if (navBar) {
-                navBar.style.display = "flex";
-                document.getElementById("searchMatchCounter").textContent = `${searchMatches.length} match${searchMatches.length === 1 ? '' : 'es'}`;
-            }
-            if (searchMatches.length > 0) {
-                centerOnMatchItem(searchMatches[0], false);
-            } else {
-                render();
-            }
-        };
-        function centerOnMatchItem(el, openCard = true) {
-            if (!el) return;
-            const targetLayer = el.layer || 'ground';
-            if (currentLayer !== 'assets' && currentLayer !== targetLayer) {
-                switchLayer(targetLayer);
-            }
-            setSelection(el.id, false);
-            const pt = getElementCenterGrid(el);
-            centerViewportOnGridPoint(pt.x, pt.y, Math.max(viewTransform.scale, 1.1));
-            if (openCard && currentMode === 'tech') {
-                openTechQuickCard(el);
-            }
-        }
-        window.jumpToNextSearchMatch = function(delta) {
-            if (searchMatches.length === 0) return;
-            triggerHaptic(15);
-            currentMatchIndex = (currentMatchIndex + delta + searchMatches.length) % searchMatches.length;
-            document.getElementById("searchMatchCounter").textContent = `${currentMatchIndex + 1} / ${searchMatches.length} matches`;
-            centerOnMatchItem(searchMatches[currentMatchIndex], true);
-        };
-        window.centerOnCurrentMatch = function() {
-            if (searchMatches.length === 0) return;
-            centerOnMatchItem(searchMatches[currentMatchIndex], true);
+            render();
         };
         window.clearSearch = function() {
             const input = document.getElementById("assetSearchInput");
             if (input) input.value = "";
             window.handleSearch("");
         };
+
         window.openARModal = function() {
             triggerHaptic(20);
             document.getElementById("ar-modal-overlay").style.display = "flex";
@@ -2943,11 +2244,9 @@
                 (decodedText) => {
                     document.getElementById("assetSearchInput").value = decodedText;
                     handleSearch(decodedText);
-                    const matched = elements.find(e => String(e.id) === decodedText.trim());
-                    if (matched) openTechQuickCard(matched);
                     closeARModal();
                 },
-                () => {}
+                (err) => {}
             ).catch(err => console.error("AR Camera error:", err));
         };
         window.closeARModal = function() {
@@ -3004,12 +2303,9 @@
         }
         function getPmAlertStatus(pmDueStr) {
             if (!pmDueStr) return 'none';
-            const parts = pmDueStr.split('-').map(Number);
-            if (parts.length !== 3) return 'none';
-            const due = new Date(parts[0], parts[1] - 1, parts[2]);
-            const now = new Date();
-            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const diffDays = (due - today) / (1000 * 3600 * 24);
+            let due = new Date(pmDueStr);
+            let today = new Date();
+            let diffDays = (due - today) / (1000 * 3600 * 24);
             if (diffDays < 0) return 'overdue';
             if (diffDays <= 7) return 'due_soon';
             return 'none';
@@ -3030,8 +2326,6 @@
                     closeScannerModal();
                     document.getElementById("assetSearchInput").value = decodedText;
                     handleSearch(decodedText);
-                    const matched = elements.find(e => String(e.id) === decodedText.trim());
-                    if (matched) openTechQuickCard(matched);
                 },
                 () => {}
             ).catch(err => console.error("Camera access error:", err));
@@ -3050,15 +2344,15 @@
         };
         window.exportDataToCSV = function() {
             triggerHaptic(20);
-            let csvRows = [["ID", "Name", "Type / Conveyance", "Category / Details", "Status", "PLC Node", "E-Stop Zone", "X / Vertex Info", "Y Info", "W / Details", "H"]];
+            let csvRows = [["ID", "Name", "Type / Conveyance", "Category / Details", "Status", "PLC Node", "X / Vertex Info", "Y Info", "W / Details", "H"]];
             elements.forEach(el => {
                 if (el.type === 'conveyance_line') {
                     let ptsStr = (el.points || []).map(p => `(${p.x},${p.y})`).join(" -> ");
-                    csvRows.push([el.id, `"${(el.name || '').replace(/"/g, '""')}"`, el.conveyanceType, `"${ptsStr}"`, "N/A", "N/A", "N/A", el.points[0].x, el.points[0].y, "", ""]);
+                    csvRows.push([el.id, `"${(el.name || '').replace(/"/g, '""')}"`, el.conveyanceType, `"${ptsStr}"`, "N/A", "N/A", el.points[0].x, el.points[0].y, "", ""]);
                 } else if (el.type === 'asset') {
-                    csvRows.push([el.id, `"${(el.name || '').replace(/"/g, '""')}"`, el.type, el.category || "N/A", el.status || "N/A", `"${(el.plcNode || '').replace(/"/g, '""')}"`, `"${(el.estopZone || '').replace(/"/g, '""')}"`, el.x, el.y, "", ""]);
+                    csvRows.push([el.id, `"${(el.name || '').replace(/"/g, '""')}"`, el.type, el.category || "N/A", el.status || "N/A", `"${(el.plcNode || '').replace(/"/g, '""')}"`, el.x, el.y, "", ""]);
                 } else {
-                    csvRows.push([el.id, `"${(el.name || '').replace(/"/g, '""')}"`, el.type, "Zone / Area", "N/A", "N/A", "N/A", el.x, el.y, el.w || "", el.h || ""]);
+                    csvRows.push([el.id, `"${(el.name || '').replace(/"/g, '""')}"`, el.type, "Zone / Area", "N/A", "N/A", el.x, el.y, el.w || "", el.h || ""]);
                 }
             });
             let csvString = csvRows.map(row => row.join(",")).join("\n");
@@ -3191,35 +2485,15 @@
                 let banner = document.getElementById("canvas-draw-banner");
                 if (banner) banner.style.display = "none";
             }
-            const isTech = mode === 'tech';
-            document.getElementById("modeTechBtn").classList.toggle("tech-active", isTech);
             document.getElementById("modeEditBtn").classList.toggle("active", mode === 'edit');
             document.getElementById("modePanBtn").classList.toggle("active", mode === 'pan');
             document.getElementById("modeCalcBtn").classList.toggle("active", mode === 'calc');
-
-            const quickTechPill = document.getElementById("quickTechModePill");
-            if (quickTechPill) {
-                quickTechPill.classList.toggle("active", isTech);
-                quickTechPill.textContent = isTech ? "👷 Safe Tech View: ON" : "👷 Safe Tech View: OFF";
-            }
-            const modeBadge = document.getElementById("modeHeaderBadge");
-            if (modeBadge) {
-                modeBadge.textContent = isTech ? "FIELD TECH GUIDE" : "BUILDER PRO";
-                modeBadge.style.background = isTech ? "#10b981" : "#0284c7";
-                modeBadge.style.color = isTech ? "#0b131d" : "#fff";
-            }
-            const builderBox = document.getElementById("builderHistoryBox");
-            if (builderBox) builderBox.style.display = isTech ? "none" : "flex";
-
-            let mobTech = document.getElementById("mobTechBtn");
             let mobEdit = document.getElementById("mobEditBtn");
             let mobPan = document.getElementById("mobPanBtn");
             let mobCalc = document.getElementById("mobCalcBtn");
-            if (mobTech) mobTech.classList.toggle("active", isTech);
             if (mobEdit) mobEdit.classList.toggle("active", mode === 'edit');
             if (mobPan) mobPan.classList.toggle("active", mode === 'pan');
             if (mobCalc) mobCalc.classList.toggle("active", mode === 'calc');
-
             let distDisplay = document.getElementById("dist-result-display");
             if (mode === 'calc') {
                 distDisplay.style.display = 'block';
@@ -3229,30 +2503,30 @@
                 distDisplay.style.display = 'none';
                 calcPoints = [];
             }
-            if (!isTech) closeTechQuickCard();
-            container.style.cursor = (mode === 'pan' || mode === 'tech') ? 'grab' : ((mode === 'calc' || mode === 'draw_line') ? 'crosshair' : 'default');
+            container.style.cursor = (mode === 'pan' || mode === 'calc' || mode === 'draw_line') ? 'crosshair' : 'default';
             setSelection(null);
             render();
         };
         window.switchTab = function(tab) {
             triggerHaptic(15);
             currentTab = tab;
-            const tabs = ['parts', 'dept', 'line', 'asset', 'tech', 'shift', 'safety', 'tom'];
-            const btnMap = {
-                parts: 'tabPartsBtn', dept: 'tabDeptBtn', line: 'tabLineBtn', asset: 'tabAssetBtn',
-                tech: 'tabTechBtn', shift: 'tabShiftBtn', safety: 'tabSafetyBtn', tom: 'tabTomBtn'
-            };
-            const panelMap = {
-                parts: 'panelParts', dept: 'panelDept', line: 'panelLine', asset: 'panelAsset',
-                tech: 'panelTech', shift: 'panelShift', safety: 'panelSafety', tom: 'panelTom'
-            };
-            tabs.forEach(t => {
-                document.getElementById(btnMap[t])?.classList.toggle("active", tab === t);
-                document.getElementById(panelMap[t])?.classList.toggle("active", tab === t);
-            });
-            if (tab === 'parts') renderPartsDirectory();
+            document.getElementById("tabDeptBtn").classList.toggle("active", tab === 'dept');
+            document.getElementById("tabLineBtn").classList.toggle("active", tab === 'line');
+            document.getElementById("tabAssetBtn").classList.toggle("active", tab === 'asset');
+            document.getElementById("tabTechBtn").classList.toggle("active", tab === 'tech');
+            document.getElementById("tabShiftBtn").classList.toggle("active", tab === 'shift');
+            document.getElementById("tabSafetyBtn").classList.toggle("active", tab === 'safety');
+            document.getElementById("tabTomBtn").classList.toggle("active", tab === 'tom');
+            document.getElementById("panelDept").classList.toggle("active", tab === 'dept');
+            document.getElementById("panelLine").classList.toggle("active", tab === 'line');
+            document.getElementById("panelAsset").classList.toggle("active", tab === 'asset');
+            document.getElementById("panelTech").classList.toggle("active", tab === 'tech');
+            document.getElementById("panelShift").classList.toggle("active", tab === 'shift');
+            document.getElementById("panelSafety").classList.toggle("active", tab === 'safety');
+            document.getElementById("panelTom").classList.toggle("active", tab === 'tom');
             if (tab === 'line' && currentMode === 'draw_line') cancelDrawingLine();
         };
+
         /* ==========================================
            CONVEYANCE LINE DRAWING & ORTHO LOCK
            ========================================== */
@@ -3322,7 +2596,6 @@
             if (drawCtrl) drawCtrl.style.display = "none";
             let banner = document.getElementById("canvas-draw-banner");
             if (banner) banner.style.display = "none";
-            populateWayfindingOrigins();
             render();
             saveToFirebase(true);
         };
@@ -3336,6 +2609,7 @@
             if (banner) banner.style.display = "none";
             render();
         };
+
         /* ==========================================
            FAST SVG LAYERED RENDERING
            ========================================== */
@@ -3466,64 +2740,6 @@
         }
         function renderOverlays() {
             overlayToolsLayer.innerHTML = "";
-
-            // Wayfinding route from Maintenance Cage / Origin to target asset
-            if (wayfindingTargetId) {
-                const targetEl = elements.find(e => e.id === wayfindingTargetId);
-                if (targetEl) {
-                    const startPt = getWayfindingOriginPoint();
-                    const endPt = getElementCenterGrid(targetEl);
-                    const sx = startPt.x * gridSize;
-                    const sy = startPt.y * gridSize;
-                    const ex = endPt.x * gridSize;
-                    const ey = endPt.y * gridSize;
-
-                    let routeLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                    routeLine.setAttribute("x1", sx);
-                    routeLine.setAttribute("y1", sy);
-                    routeLine.setAttribute("x2", ex);
-                    routeLine.setAttribute("y2", ey);
-                    routeLine.setAttribute("stroke", "#10b981");
-                    routeLine.setAttribute("stroke-width", "3.5");
-                    routeLine.setAttribute("stroke-dasharray", "7,5");
-                    overlayToolsLayer.appendChild(routeLine);
-
-                    let startPin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    startPin.setAttribute("cx", sx);
-                    startPin.setAttribute("cy", sy);
-                    startPin.setAttribute("r", 6);
-                    startPin.setAttribute("fill", "#10b981");
-                    startPin.setAttribute("stroke", "#fff");
-                    startPin.setAttribute("stroke-width", "2");
-                    overlayToolsLayer.appendChild(startPin);
-
-                    const distUnits = Math.hypot(endPt.x - startPt.x, endPt.y - startPt.y);
-                    const distFeet = Math.round(distUnits * 25);
-                    const midX = (sx + ex) / 2;
-                    const midY = (sy + ey) / 2;
-                    let badgeBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-                    badgeBg.setAttribute("x", midX - 46);
-                    badgeBg.setAttribute("y", midY - 12);
-                    badgeBg.setAttribute("width", 92);
-                    badgeBg.setAttribute("height", 18);
-                    badgeBg.setAttribute("rx", 9);
-                    badgeBg.setAttribute("fill", "#064e3b");
-                    badgeBg.setAttribute("stroke", "#10b981");
-                    badgeBg.setAttribute("stroke-width", "1.5");
-                    overlayToolsLayer.appendChild(badgeBg);
-
-                    let badgeTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    badgeTxt.setAttribute("x", midX);
-                    badgeTxt.setAttribute("y", midY + 1);
-                    badgeTxt.setAttribute("text-anchor", "middle");
-                    badgeTxt.setAttribute("fill", "#ecfdf5");
-                    badgeTxt.setAttribute("font-size", "10px");
-                    badgeTxt.setAttribute("font-weight", "bold");
-                    badgeTxt.textContent = `🧭 ~${distFeet} ft walk`;
-                    overlayToolsLayer.appendChild(badgeTxt);
-                }
-            }
-
             if (currentMode === 'draw_line' && drawingLineState && drawingLineState.points.length > 0) {
                 let pts = drawingLineState.points;
                 let previewPts = [...pts];
@@ -3614,7 +2830,7 @@
         function matchesLayer(el) {
             if (currentLayer === 'assets') return el.type === 'asset' || el.type === 'conveyance_line';
             if (currentLayer === 'conveyance') return el.type === 'conveyance_line' || el.type === 'conveyance_run';
-            if (currentLayer === 'loto') return (el.layer === 'loto') || (el.type === 'asset' && el.category === 'LOTO Isolation');
+            if (currentLayer === 'loto') return el.type === 'asset' && el.category === 'LOTO Isolation';
             return (el.layer || 'ground') === currentLayer;
         }
         function matchesSearch(el) {
@@ -3623,38 +2839,25 @@
             let matchesCat = el.category && el.category.toLowerCase().includes(searchQuery);
             let matchesId = el.id.toString().includes(searchQuery);
             let matchesPlc = el.plcNode && el.plcNode.toLowerCase().includes(searchQuery);
-            let matchesEstop = el.estopZone && el.estopZone.toLowerCase().includes(searchQuery);
-            let matchesParts = Array.isArray(el.spareParts) && el.spareParts.some(p =>
-                (p.partName || '').toLowerCase().includes(searchQuery) ||
-                (p.partNum || '').toLowerCase().includes(searchQuery) ||
-                (p.binLoc || '').toLowerCase().includes(searchQuery)
-            );
-            return matchesName || matchesCat || matchesId || matchesPlc || matchesEstop || matchesParts;
+            return matchesName || matchesCat || matchesId || matchesPlc;
         }
         function render() {
             updateTransformString();
             renderGhostGroundLayer();
             dynamicLayer.innerHTML = "";
-            const zonesLocked = document.getElementById("lockZonesToggle")?.checked || currentMode === 'tech';
-            const alwaysLabels = document.getElementById("alwaysLabelsToggle")?.checked || viewTransform.scale >= 1.25;
-            const estopOverlay = document.getElementById("estopOverlayToggle")?.checked;
-            const globalFilterActive = activeQuickFilter !== 'all' || Boolean(searchQuery);
-            const powerChainIds = tracedPowerAssetId ? getConnectedPowerChainIds(tracedPowerAssetId) : new Set();
+            const zonesLocked = document.getElementById("lockZonesToggle")?.checked;
 
-            // Keep spatial context during search by showing current-layer landmarks alongside matches
+            const globalFilterActive = activeQuickFilter !== 'all' || Boolean(searchQuery);
             let visibleElements = elements.filter(el => {
-                if (activeQuickFilter !== 'all') {
-                    return matchesQuickFilter(el);
-                }
-                if (searchQuery) {
-                    return matchesSearch(el) || matchesLayer(el);
-                }
+                if (!matchesSearch(el)) return false;
+                if (!matchesQuickFilter(el)) return false;
+                if (globalFilterActive) return true;
                 return matchesLayer(el);
             });
-            const matchCount = elements.filter(el => matchesSearch(el) && matchesQuickFilter(el) && (globalFilterActive || matchesLayer(el))).length;
-            updateFilterBadge(matchCount);
+            updateFilterBadge(visibleElements.length);
 
             const visibleIdSet = new Set(visibleElements.map(e => String(e.id)));
+
             visibleElements.forEach(el => {
                 if (el.parentId && visibleIdSet.has(String(el.parentId))) {
                     let parent = visibleElements.find(p => String(p.id) === String(el.parentId));
@@ -3663,19 +2866,19 @@
                         let py = (parent.y * gridSize) + (gridSize / 2);
                         let cx = (el.x * gridSize) + (gridSize / 2);
                         let cy = (el.y * gridSize) + (gridSize / 2);
-                        const isTraced = powerChainIds.has(String(el.id)) && powerChainIds.has(String(parent.id));
                         let depLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
                         depLine.setAttribute("x1", px);
                         depLine.setAttribute("y1", py);
                         depLine.setAttribute("x2", cx);
                         depLine.setAttribute("y2", cy);
-                        depLine.setAttribute("stroke", isTraced ? "#f97316" : "#a855f7");
-                        depLine.setAttribute("stroke-width", isTraced ? "3.5" : "1.5");
-                        if (!isTraced) depLine.setAttribute("stroke-dasharray", "3");
+                        depLine.setAttribute("stroke", "#a855f7");
+                        depLine.setAttribute("stroke-width", "1.5");
+                        depLine.setAttribute("stroke-dasharray", "3");
                         dynamicLayer.appendChild(depLine);
                     }
                 }
             });
+
             if (showHeatmap) {
                 visibleElements.forEach(el => {
                     let ticketCount = (el.workTickets || []).length;
@@ -3693,24 +2896,14 @@
                     }
                 });
             }
+
             visibleElements.forEach(el => {
                 const isSelected = el.id === selectedId || multiSelectedIds.has(el.id);
-                const isSearchMatch = Boolean(searchQuery) && matchesSearch(el);
-                const isPowerTraced = powerChainIds.has(String(el.id));
-                const dimmedBySearch = Boolean(searchQuery) && !isSearchMatch;
-
                 let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
                 g.setAttribute("class", "item-group");
-                if (dimmedBySearch) g.setAttribute("opacity", "0.35");
-
                 g.addEventListener("click", (e) => {
                     e.stopPropagation();
                     if (currentMode === 'calc' || currentMode === 'draw_line' || pickCoordTarget) return;
-                    if (currentMode === 'tech') {
-                        triggerHaptic(15);
-                        openTechQuickCard(el);
-                        return;
-                    }
                     if (e.shiftKey) {
                         setSelection(el.id, true);
                         render();
@@ -3732,7 +2925,7 @@
                         path.setAttribute("stroke", el.conveyanceType === 'flex' ? "#fbbf24" : "#22d3ee");
                         path.setAttribute("stroke-width", el.conveyanceType === 'flex' ? "5" : "7");
                         if (el.conveyanceType === 'flex') path.setAttribute("stroke-dasharray", "6,4");
-                        if (isSelected || isSearchMatch) {
+                        if (isSelected) {
                             path.setAttribute("stroke", "#fbbf24");
                             path.setAttribute("stroke-width", "9");
                         }
@@ -3747,7 +2940,7 @@
                         text.textContent = el.name;
                         g.appendChild(path);
                         g.appendChild(text);
-                        if (isSelected && currentMode === 'edit') {
+                        if (isSelected) {
                             for (let i = 0; i < pts.length - 1; i++) {
                                 const mx = ((pts[i].x + pts[i + 1].x) / 2) * gridSize;
                                 const my = ((pts[i].y + pts[i + 1].y) / 2) * gridSize;
@@ -3822,37 +3015,6 @@
                     let catColor = getCategoryColor(el.category);
                     let statusColor = getStatusColor(el.status || 'operational');
                     let pmAlert = getPmAlertStatus(el.pmDue);
-
-                    if (isSearchMatch) {
-                        let beacon = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        beacon.setAttribute("cx", cx);
-                        beacon.setAttribute("cy", cy);
-                        beacon.setAttribute("class", "search-beacon-ring");
-                        g.appendChild(beacon);
-                    }
-                    if (isPowerTraced) {
-                        let pRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        pRing.setAttribute("cx", cx);
-                        pRing.setAttribute("cy", cy);
-                        pRing.setAttribute("r", 15);
-                        pRing.setAttribute("fill", "none");
-                        pRing.setAttribute("stroke", "#f97316");
-                        pRing.setAttribute("stroke-width", "2.5");
-                        g.appendChild(pRing);
-                    }
-                    if (estopOverlay && el.estopZone) {
-                        const ezColor = getEstopZoneColor(el.estopZone);
-                        let ezHalo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        ezHalo.setAttribute("cx", cx);
-                        ezHalo.setAttribute("cy", cy);
-                        ezHalo.setAttribute("r", 17);
-                        ezHalo.setAttribute("fill", ezColor);
-                        ezHalo.setAttribute("fill-opacity", "0.28");
-                        ezHalo.setAttribute("stroke", ezColor);
-                        ezHalo.setAttribute("stroke-width", "1.5");
-                        ezHalo.setAttribute("stroke-dasharray", "3,2");
-                        g.appendChild(ezHalo);
-                    }
                     if (pmAlert !== 'none') {
                         let pulseRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                         pulseRing.setAttribute("cx", cx);
@@ -3897,24 +3059,9 @@
                         partsBadge.textContent = "📦";
                         g.appendChild(partsBadge);
                     }
-                    if (Array.isArray(el.lotoSteps) && el.lotoSteps.length > 0 && currentLayer === 'loto') {
-                        let lotoTag = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                        lotoTag.setAttribute("x", cx);
-                        lotoTag.setAttribute("y", cy + 20);
-                        lotoTag.setAttribute("text-anchor", "middle");
-                        lotoTag.setAttribute("fill", "#e9d5ff");
-                        lotoTag.setAttribute("font-size", "9px");
-                        lotoTag.setAttribute("font-weight", "bold");
-                        lotoTag.textContent = `🔒 ${el.lotoSteps.length} step${el.lotoSteps.length > 1 ? 's' : ''}`;
-                        g.appendChild(lotoTag);
-                    }
                     let popupGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
                     popupGroup.setAttribute("class", "asset-popup");
-                    if (alwaysLabels || isSearchMatch || isSelected) {
-                        popupGroup.style.opacity = "1";
-                    }
-                    const labelStr = (estopOverlay && el.estopZone) ? `${el.name} [${el.estopZone}]` : el.name;
-                    let boxWidth = (labelStr.length * 6.2) + 12;
+                    let boxWidth = (el.name.length * 6.5) + 12;
                     let popupBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
                     popupBg.setAttribute("x", cx - (boxWidth / 2));
                     popupBg.setAttribute("y", cy - 30);
@@ -3931,7 +3078,7 @@
                     popupText.setAttribute("fill", "#ffffff");
                     popupText.setAttribute("font-size", "10px");
                     popupText.setAttribute("font-weight", "bold");
-                    popupText.textContent = labelStr;
+                    popupText.textContent = el.name;
                     popupGroup.appendChild(popupBg);
                     popupGroup.appendChild(popupText);
                     g.appendChild(assetHit);
@@ -3946,7 +3093,7 @@
                     rect.setAttribute("y", el.y * gridSize);
                     rect.setAttribute("width", el.w * gridSize);
                     rect.setAttribute("height", el.h * gridSize);
-                    rect.setAttribute("class", `item-shape ${isSelected || isSearchMatch ? 'selected' : ''}`);
+                    rect.setAttribute("class", `item-shape ${isSelected ? 'selected' : ''}`);
                     rect.setAttribute("fill", style.fill);
                     rect.setAttribute("fill-opacity", style.opacity);
                     rect.setAttribute("stroke", style.stroke);
@@ -3985,7 +3132,7 @@
                     }
                 }
                 const handleStart = (e) => {
-                    if (currentMode === 'draw_line' || pickCoordTarget || currentMode === 'tech') return;
+                    if (currentMode === 'draw_line' || pickCoordTarget) return;
                     if (e.shiftKey) return;
                     if (currentMode === 'edit' && el.type !== 'conveyance_line') {
                         if (el.type !== 'asset' && zonesLocked) {
@@ -4010,6 +3157,7 @@
             });
             renderOverlays();
         }
+
         /* ==========================================
            COORDINATE HELPERS & POINTER INTERACTIONS
            ========================================== */
@@ -4087,7 +3235,7 @@
                     handlePickCoordTap(touch.clientX, touch.clientY);
                     return;
                 }
-                if (currentMode === 'pan' || currentMode === 'tech') {
+                if (currentMode === 'pan') {
                     isPanning = true;
                     panStart = { x: touch.clientX - viewTransform.x, y: touch.clientY - viewTransform.y };
                 } else if (currentMode === 'calc') {
@@ -4171,16 +3319,13 @@
             viewTransform.x = mouseX - (mouseX - viewTransform.x) * (viewTransform.scale / oldScale);
             viewTransform.y = mouseY - (mouseY - viewTransform.y) * (viewTransform.scale / oldScale);
             updateTransformString();
-            if ((oldScale < 1.25 && viewTransform.scale >= 1.25) || (oldScale >= 1.25 && viewTransform.scale < 1.25)) {
-                render();
-            }
         }, { passive: false });
         container.addEventListener("mousedown", (e) => {
             if (pickCoordTarget) {
                 handlePickCoordTap(e.clientX, e.clientY);
                 return;
             }
-            if (currentMode === 'pan' || currentMode === 'tech') {
+            if (currentMode === 'pan') {
                 isPanning = true;
                 container.classList.add("panning");
                 panStart = { x: e.clientX - viewTransform.x, y: e.clientY - viewTransform.y };
@@ -4229,6 +3374,7 @@
                 container.classList.remove("panning");
             }
         });
+
         /* ==========================================
            KEYBOARD SHORTCUTS
            ========================================== */
@@ -4236,7 +3382,7 @@
             shiftKeyPressed = e.shiftKey;
             const activeTag = document.activeElement?.tagName;
             const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
-            if ((e.ctrlKey || e.metaKey) && !isTyping && currentMode === 'edit') {
+            if ((e.ctrlKey || e.metaKey) && !isTyping) {
                 if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
                     e.preventDefault();
                     undoLayout();
@@ -4256,23 +3402,20 @@
             if (e.key === "Escape") {
                 if (pickCoordTarget) cancelPickCoords();
                 if (currentMode === 'draw_line') cancelDrawingLine();
-                closeTechQuickCard();
             }
-            if (!isTyping && currentMode === 'edit' && (e.key === "Delete" || e.key === "Backspace") && (selectedId || multiSelectedIds.size > 0)) {
+            if (!isTyping && (e.key === "Delete" || e.key === "Backspace") && (selectedId || multiSelectedIds.size > 0)) {
                 e.preventDefault();
                 const idsToDelete = new Set(multiSelectedIds.size > 0 ? Array.from(multiSelectedIds) : [selectedId]);
                 if (confirm(`Delete ${idsToDelete.size} selected item(s)?`)) {
                     pushHistorySnapshot();
                     elements = elements.filter(item => !idsToDelete.has(item.id));
                     setSelection(null);
-                    populateWayfindingOrigins();
-                    renderPartsDirectory();
                     render();
                     saveToFirebase(true);
                 }
                 return;
             }
-            if (!isTyping && currentMode === 'edit' && (selectedId || multiSelectedIds.size > 0) && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+            if (!isTyping && (selectedId || multiSelectedIds.size > 0) && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
                 e.preventDefault();
                 const step = document.getElementById("snapGridToggle").checked ? 0.5 : 0.1;
                 const dx = e.key === "ArrowLeft" ? -step : (e.key === "ArrowRight" ? step : 0);
@@ -4282,256 +3425,689 @@
                 ids.forEach(id => {
                     const el = elements.find(item => item.id === id);
                     if (!el) return;
-                    if (el.type === 'conveyance_line' && Array.isArray(el.points)) {
-                        el.points = el.points.map(pt => ({
-                            x: parseFloat((pt.x + dx).toFixed(2)),
-                            y: parseFloat((pt.y + dy).toFixed(2))
-                        }));
+                    if (el.type === 'conveyance_line' && el.points) {
+                        el.points.forEach(pt => {
+                            pt.x = parseFloat((pt.x + dx).toFixed(2));
+                            pt.y = parseFloat((pt.y + dy).toFixed(2));
+                        });
                     } else {
                         el.x = parseFloat(((el.x || 0) + dx).toFixed(2));
                         el.y = parseFloat(((el.y || 0) + dy).toFixed(2));
                     }
                 });
+                updateSelectionInspector();
                 render();
-                saveToFirebase(false);
+                saveToFirebase();
             }
         });
         window.addEventListener("keyup", (e) => {
             shiftKeyPressed = e.shiftKey;
         });
+
         /* ==========================================
-           SMOOTH DRAGGING & ZONE RESIZING
+           DRAG VERTICES, RESIZE ZONES, DRAG ELEMENTS
            ========================================== */
-        function startDragVertex(e, lineId, vertexIdx) {
-            if (currentMode === 'tech') return;
-            draggingVertex = { lineId, vertexIdx };
+        function startDragVertex(e, lineId, vertexIndex) {
+            pushHistorySnapshot();
+            draggingVertex = { lineId, vertexIndex };
+            let lineEl = elements.find(el => el.id === lineId);
+            if (!lineEl) return;
+            let startX = e.clientX || (e.touches && e.touches[0].clientX);
+            let startY = e.clientY || (e.touches && e.touches[0].clientY);
+            let origPt = lineEl.points[vertexIndex];
+            let origX = origPt.x;
+            let origY = origPt.y;
+            let snapEnabled = document.getElementById("snapGridToggle").checked;
             let moved = false;
-            let snapshotSaved = false;
-            const onMove = (ev) => {
+            function onMove(ev) {
                 if (!draggingVertex) return;
-                let clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-                let clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                let coords = getCanvasLocalCoords(clientX, clientY);
-                let nx = coords.x;
-                let ny = coords.y;
-                if (document.getElementById("snapGridToggle").checked) {
+                if (ev.touches) ev.preventDefault();
+                moved = true;
+                let clientX = ev.clientX || (ev.touches && ev.touches[0].clientX);
+                let clientY = ev.clientY || (ev.touches && ev.touches[0].clientY);
+                let dx = (clientX - startX) / viewTransform.scale;
+                let dy = (clientY - startY) / viewTransform.scale;
+                let nx = origX + (dx / gridSize);
+                let ny = origY + (dy / gridSize);
+                if (snapEnabled) {
                     nx = Math.round(nx * 2) / 2;
                     ny = Math.round(ny * 2) / 2;
                 }
-                let el = elements.find(item => item.id === lineId);
-                if (el && el.points && el.points[vertexIdx]) {
-                    let nextPt = { x: parseFloat(nx.toFixed(2)), y: parseFloat(ny.toFixed(2)) };
-                    if (vertexIdx > 0) {
-                        nextPt = applyOrthoConstraint(el.points[vertexIdx - 1], nextPt);
-                    }
-                    if (!snapshotSaved && (el.points[vertexIdx].x !== nextPt.x || el.points[vertexIdx].y !== nextPt.y)) {
-                        pushHistorySnapshot();
-                        snapshotSaved = true;
-                    }
-                    el.points[vertexIdx] = nextPt;
-                    moved = true;
-                    render();
+                let pt = { x: parseFloat(nx.toFixed(2)), y: parseFloat(ny.toFixed(2)) };
+                if (vertexIndex > 0) {
+                    pt = applyOrthoConstraint(lineEl.points[vertexIndex - 1], pt);
                 }
-            };
-            const onUp = () => {
+                origPt.x = pt.x;
+                origPt.y = pt.y;
+                render();
+            }
+            function onEnd() {
                 draggingVertex = null;
                 window.removeEventListener("mousemove", onMove);
-                window.removeEventListener("mouseup", onUp);
+                window.removeEventListener("mouseup", onEnd);
                 window.removeEventListener("touchmove", onMove);
-                window.removeEventListener("touchend", onUp);
-                if (moved) saveToFirebase(true);
-            };
+                window.removeEventListener("touchend", onEnd);
+                if (!moved) {
+                    undoStack.pop();
+                    updateHistoryButtons();
+                } else {
+                    updateSelectionInspector();
+                    saveToFirebase(true);
+                }
+            }
             window.addEventListener("mousemove", onMove);
-            window.addEventListener("mouseup", onUp);
+            window.addEventListener("mouseup", onEnd);
             window.addEventListener("touchmove", onMove, { passive: false });
-            window.addEventListener("touchend", onUp);
+            window.addEventListener("touchend", onEnd);
         }
         function startResizeZone(e, el) {
-            if (currentMode === 'tech') return;
-            resizingZone = el.id;
-            let startClientX = e.clientX;
-            let startClientY = e.clientY;
-            let initialW = el.w;
-            let initialH = el.h;
+            pushHistorySnapshot();
+            resizingZone = el;
+            let startX = e.clientX || (e.touches && e.touches[0].clientX);
+            let startY = e.clientY || (e.touches && e.touches[0].clientY);
+            let origW = el.w;
+            let origH = el.h;
+            let snapEnabled = document.getElementById("snapGridToggle").checked;
             let moved = false;
-            let snapshotSaved = false;
-            const onMove = (ev) => {
+            function onMove(ev) {
                 if (!resizingZone) return;
-                let clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-                let clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                let dx = (clientX - startClientX) / (gridSize * viewTransform.scale);
-                let dy = (clientY - startClientY) / (gridSize * viewTransform.scale);
-                let nw = Math.max(0.5, initialW + dx);
-                let nh = Math.max(0.5, initialH + dy);
-                if (document.getElementById("snapGridToggle").checked) {
-                    nw = Math.max(0.5, Math.round(nw * 2) / 2);
-                    nh = Math.max(0.5, Math.round(nh * 2) / 2);
-                }
-                nw = parseFloat(nw.toFixed(2));
-                nh = parseFloat(nh.toFixed(2));
-                if (!snapshotSaved && (nw !== initialW || nh !== initialH)) {
-                    pushHistorySnapshot();
-                    snapshotSaved = true;
-                }
-                el.w = nw;
-                el.h = nh;
+                if (ev.touches) ev.preventDefault();
                 moved = true;
-                updateSelectionInspector();
+                let clientX = ev.clientX || (ev.touches && ev.touches[0].clientX);
+                let clientY = ev.clientY || (ev.touches && ev.touches[0].clientY);
+                let dx = (clientX - startX) / viewTransform.scale;
+                let dy = (clientY - startY) / viewTransform.scale;
+                let nw = origW + (dx / gridSize);
+                let nh = origH + (dy / gridSize);
+                if (snapEnabled) {
+                    nw = Math.round(nw * 2) / 2;
+                    nh = Math.round(nh * 2) / 2;
+                }
+                el.w = Math.max(0.5, parseFloat(nw.toFixed(2)));
+                el.h = Math.max(0.5, parseFloat(nh.toFixed(2)));
                 render();
-            };
-            const onUp = () => {
+            }
+            function onEnd() {
                 resizingZone = null;
                 window.removeEventListener("mousemove", onMove);
-                window.removeEventListener("mouseup", onUp);
+                window.removeEventListener("mouseup", onEnd);
                 window.removeEventListener("touchmove", onMove);
-                window.removeEventListener("touchend", onUp);
-                if (moved) saveToFirebase(true);
-            };
+                window.removeEventListener("touchend", onEnd);
+                if (!moved) {
+                    undoStack.pop();
+                    updateHistoryButtons();
+                } else {
+                    updateSelectionInspector();
+                    saveToFirebase(true);
+                }
+            }
             window.addEventListener("mousemove", onMove);
-            window.addEventListener("mouseup", onUp);
+            window.addEventListener("mouseup", onEnd);
             window.addEventListener("touchmove", onMove, { passive: false });
-            window.addEventListener("touchend", onUp);
+            window.addEventListener("touchend", onEnd);
         }
         function startDragElement(e, el) {
-            if (currentMode !== 'edit') return;
-            isDraggingElement = true;
             if (!multiSelectedIds.has(el.id)) {
                 setSelection(el.id, false);
             } else {
                 selectedId = el.id;
-                updateHistoryButtons();
             }
-            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            let startX = clientX;
-            let startY = clientY;
-            const groupOffsets = [];
-            multiSelectedIds.forEach(id => {
-                const item = elements.find(it => it.id === id);
-                if (item && item.type !== 'conveyance_line') {
-                    groupOffsets.push({ item, initialX: item.x, initialY: item.y });
-                }
-            });
+            pushHistorySnapshot();
+            isDraggingElement = true;
+            let startX = e.clientX || (e.touches && e.touches[0].clientX);
+            let startY = e.clientY || (e.touches && e.touches[0].clientY);
+            const dragTargets = Array.from(multiSelectedIds)
+                .map(id => elements.find(item => item.id === id))
+                .filter(item => item && item.type !== 'conveyance_line')
+                .map(item => ({ item, origX: item.x, origY: item.y }));
+            let snapEnabled = document.getElementById("snapGridToggle").checked;
             let moved = false;
-            let snapshotSaved = false;
-            const onMove = (ev) => {
+            function onMouseMove(ev) {
                 if (!isDraggingElement) return;
-                let moveClientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-                let moveClientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                let dx = (moveClientX - startX) / (gridSize * viewTransform.scale);
-                let dy = (moveClientY - startY) / (gridSize * viewTransform.scale);
-                if (!snapshotSaved && (Math.abs(dx) > 0.02 || Math.abs(dy) > 0.02)) {
-                    pushHistorySnapshot();
-                    snapshotSaved = true;
-                }
-                groupOffsets.forEach(({ item, initialX, initialY }) => {
-                    let nx = initialX + dx;
-                    let ny = initialY + dy;
-                    if (document.getElementById("snapGridToggle").checked) {
+                if (ev.touches) ev.preventDefault();
+                let clientX = ev.clientX || (ev.touches && ev.touches[0].clientX);
+                let clientY = ev.clientY || (ev.touches && ev.touches[0].clientY);
+                let dx = (clientX - startX) / viewTransform.scale;
+                let dy = (clientY - startY) / viewTransform.scale;
+                if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+                dragTargets.forEach(({ item, origX, origY }) => {
+                    let nx = origX + (dx / gridSize);
+                    let ny = origY + (dy / gridSize);
+                    if (snapEnabled) {
                         nx = Math.round(nx * 2) / 2;
                         ny = Math.round(ny * 2) / 2;
                     }
                     item.x = parseFloat(nx.toFixed(2));
                     item.y = parseFloat(ny.toFixed(2));
                 });
-                moved = true;
-                updateSelectionInspector();
                 render();
-            };
-            const onUp = () => {
+            }
+            function onMouseUp() {
                 isDraggingElement = false;
-                window.removeEventListener("mousemove", onMove);
-                window.removeEventListener("mouseup", onUp);
-                window.removeEventListener("touchmove", onMove);
-                window.removeEventListener("touchend", onUp);
-                if (moved) {
-                    populateWayfindingOrigins();
+                window.removeEventListener("mousemove", onMouseMove);
+                window.removeEventListener("mouseup", onMouseUp);
+                window.removeEventListener("touchmove", onMouseMove);
+                window.removeEventListener("touchend", onMouseUp);
+                if (!moved) {
+                    undoStack.pop();
+                    updateHistoryButtons();
+                } else {
+                    updateSelectionInspector();
                     saveToFirebase(true);
                 }
-            };
-            window.addEventListener("mousemove", onMove);
-            window.addEventListener("mouseup", onUp);
-            window.addEventListener("touchmove", onMove, { passive: false });
-            window.addEventListener("touchend", onUp);
+            }
+            window.addEventListener("mousemove", onMouseMove);
+            window.addEventListener("mouseup", onMouseUp);
+            window.addEventListener("touchmove", onMouseMove, { passive: false });
+            window.addEventListener("touchend", onMouseUp);
+            render();
         }
+
         /* ==========================================
-           ELEMENT CREATION (WITH STEP & REPEAT)
+           INSPECT / EDIT MODAL FUNCTIONS
            ========================================== */
-        window.addDepartment = function() {
-            triggerHaptic(25);
-            let name = document.getElementById("newDeptName").value.trim();
-            let type = document.getElementById("newDeptType").value;
-            let x = parseFloat(document.getElementById("newDeptX").value);
-            let y = parseFloat(document.getElementById("newDeptY").value);
-            let w = parseFloat(document.getElementById("newDeptW").value);
-            let h = parseFloat(document.getElementById("newDeptH").value);
-            let count = Math.min(Math.max(parseInt(document.getElementById("zoneRepeatCount").value) || 1, 1), 50);
-            let stepX = parseFloat(document.getElementById("zoneStepX").value) || 0;
-            let stepY = parseFloat(document.getElementById("zoneStepY").value) || 0;
-            if (!name || isNaN(x) || isNaN(y) || isNaN(w) || isNaN(h)) {
-                alert("Please enter valid zone details.");
+        function computeLineTotalUnits(pts) {
+            if (!Array.isArray(pts) || pts.length < 2) return 0;
+            let total = 0;
+            for (let i = 0; i < pts.length - 1; i++) {
+                total += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+            }
+            return total;
+        }
+        function updateModalSummaryStrip(el) {
+            const strip = document.getElementById("modalSummaryStrip");
+            if (!strip || !el) return;
+            const ticketsOpen = (el.workTickets || []).length;
+            const partsCount = (el.spareParts || []).length;
+            const lotoCount = (el.lotoSteps || []).length;
+            const locText = el.type === 'conveyance_line'
+                ? `${(el.points || []).length} pts`
+                : `Row ${getRowLabel(Math.floor(el.y || 0))}, Col ${((el.x || 0) + 1).toFixed(1)}`;
+            strip.innerHTML = `
+                <span><b>Layer:</b> ${el.layer || 'ground'}</span>
+                <span>•</span>
+                <span><b>Loc:</b> ${locText}</span>
+                ${el.type === 'asset' ? `<span>•</span><span><b>LOTO:</b> ${lotoCount}</span><span>•</span><span><b>BOM:</b> ${partsCount}</span><span>•</span><span><b>Tickets:</b> ${ticketsOpen}</span>` : ''}
+            `;
+        }
+        function openModal(el) {
+            setSelection(el.id, false);
+            updatePasteButtonState();
+            updateModalSummaryStrip(el);
+            document.getElementById("modalElementId").value = el.id;
+            document.getElementById("modalTitle").innerText = `Edit: ${el.name}`;
+            document.getElementById("modalName").value = el.name;
+            document.getElementById("modalPartsNeeded").checked = el.partsNeeded || false;
+            const lineLenBox = document.getElementById("modalLineLengthInfo");
+            const jumpBar = document.getElementById("modalJumpBar");
+            if (el.type === 'conveyance_line') {
+                if (jumpBar) jumpBar.style.display = "none";
+                const units = computeLineTotalUnits(el.points || []);
+                const feet = Math.round(units * 25);
+                lineLenBox.style.display = "block";
+                lineLenBox.innerHTML = `📏 Line Span: <b>${units.toFixed(2)} grid units</b> (~<b>${feet} ft</b> across ${(el.points || []).length} bend points)`;
+                document.getElementById("modalCoordContainer").style.display = "none";
+                document.getElementById("modalSizeContainer").style.display = "none";
+                document.getElementById("modalAssetFields").style.display = "none";
+                document.getElementById("modalDependencyContainer").style.display = "none";
+                document.getElementById("modalDocLinkContainer").style.display = "none";
+                document.getElementById("modalLotoContainer").style.display = "none";
+                document.getElementById("modalPmContainer").style.display = "none";
+                document.getElementById("modalPredictiveContainer").style.display = "none";
+                document.getElementById("modalUtilitiesContainer").style.display = "none";
+                document.getElementById("modalVendorContainer").style.display = "none";
+                document.getElementById("modalBomContainer").style.display = "none";
+                document.getElementById("modalTicketsContainer").style.display = "none";
+            } else if (el.type === 'asset') {
+                if (jumpBar) jumpBar.style.display = "flex";
+                lineLenBox.style.display = "none";
+                document.getElementById("modalCoordContainer").style.display = "flex";
+                document.getElementById("modalSizeContainer").style.display = "none";
+                document.getElementById("modalAssetFields").style.display = "flex";
+                document.getElementById("modalDependencyContainer").style.display = "flex";
+                document.getElementById("modalDocLinkContainer").style.display = "block";
+                document.getElementById("modalLotoContainer").style.display = "block";
+                document.getElementById("modalPmContainer").style.display = "flex";
+                document.getElementById("modalPredictiveContainer").style.display = "flex";
+                document.getElementById("modalUtilitiesContainer").style.display = "flex";
+                document.getElementById("modalVendorContainer").style.display = "flex";
+                document.getElementById("modalBomContainer").style.display = "block";
+                document.getElementById("modalTicketsContainer").style.display = "block";
+                document.getElementById("modalX").value = el.x;
+                document.getElementById("modalY").value = el.y;
+                populateCategoryDropdowns(null, el.category);
+                populateParentAssetDropdown(el.parentId);
+                document.getElementById("modalStatus").value = el.status || "operational";
+                document.getElementById("modalEmoji").value = el.emoji || "📍";
+                document.getElementById("modalPlcNode").value = el.plcNode || "";
+                document.getElementById("modalLastInspect").value = el.lastInspect || "";
+                document.getElementById("modalPmDue").value = el.pmDue || "";
+                document.getElementById("modalManualUrl").value = el.manualUrl || "";
+                document.getElementById("modalRunHours").value = el.runHours || "";
+                document.getElementById("modalTemp").value = el.temp || "";
+                document.getElementById("modalVibration").value = el.vibration || "";
+                document.getElementById("modalLube").value = el.lube || "";
+                document.getElementById("modalUtilityDraw").value = el.utilityDraw || "";
+                document.getElementById("modalEstopZone").value = el.estopZone || "";
+                document.getElementById("modalVendorName").value = el.vendorName || "";
+                document.getElementById("modalVendorContact").value = el.vendorContact || "";
+                renderLotoChecklist(el);
+                renderBomTable(el);
+                renderWorkTickets(el);
+            } else {
+                if (jumpBar) jumpBar.style.display = "none";
+                lineLenBox.style.display = "none";
+                document.getElementById("modalCoordContainer").style.display = "flex";
+                document.getElementById("modalSizeContainer").style.display = "flex";
+                document.getElementById("modalAssetFields").style.display = "none";
+                document.getElementById("modalDependencyContainer").style.display = "none";
+                document.getElementById("modalDocLinkContainer").style.display = "none";
+                document.getElementById("modalLotoContainer").style.display = "none";
+                document.getElementById("modalPmContainer").style.display = "none";
+                document.getElementById("modalPredictiveContainer").style.display = "none";
+                document.getElementById("modalUtilitiesContainer").style.display = "none";
+                document.getElementById("modalVendorContainer").style.display = "none";
+                document.getElementById("modalBomContainer").style.display = "none";
+                document.getElementById("modalTicketsContainer").style.display = "none";
+                document.getElementById("modalX").value = el.x;
+                document.getElementById("modalY").value = el.y;
+                document.getElementById("modalW").value = el.w;
+                document.getElementById("modalH").value = el.h;
+            }
+            renderPhotos(el);
+            renderSpreadsheet(el);
+            document.getElementById("modal-overlay").style.display = "flex";
+            render();
+        }
+        window.openManualUrl = function() {
+            let url = document.getElementById("modalManualUrl").value;
+            if (url) window.open(url, '_blank');
+            else alert("No URL/Manual link entered.");
+        };
+        function renderLotoChecklist(el) {
+            let container = document.getElementById("lotoChecklistList");
+            container.innerHTML = "";
+            if (!el.lotoSteps) el.lotoSteps = [];
+            if (el.lotoSteps.length === 0) {
+                container.innerHTML = `<span style="color: #64748b; font-style: italic;">No LOTO steps added.</span>`;
                 return;
             }
-            pushHistorySnapshot();
-            let baseRows = [{key: "Zone Type", value: type}];
-            if (window._pendingZoneMeta) {
-                baseRows.push({ key: window._pendingZoneMeta.fieldKey, value: window._pendingZoneMeta.fieldVal });
-                window._pendingZoneMeta = null;
+            el.lotoSteps.forEach((s, idx) => {
+                let div = document.createElement("div");
+                div.className = "loto-step";
+                div.innerHTML = `<input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleLotoStep(${idx}, this.checked)" style="transform: scale(1.2);">
+                <span style="${s.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'}">${s.step}</span>
+                <button onclick="deleteLotoStep(${idx})" style="width: auto; padding: 2px 6px; font-size: 10px; margin-left: auto; min-height: auto;" class="danger">X</button>`;
+                container.appendChild(div);
+            });
+        }
+        window.addLotoStep = function() {
+            triggerHaptic(15);
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            let input = document.getElementById("newLotoStepText");
+            let text = input.value.trim();
+            if (el && text) {
+                if (!el.lotoSteps) el.lotoSteps = [];
+                el.lotoSteps.push({ step: text, done: false });
+                input.value = "";
+                renderLotoChecklist(el);
+                updateModalSummaryStrip(el);
+                saveToFirebase();
             }
+        };
+        window.toggleLotoStep = function(index, checked) {
+            triggerHaptic(15);
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (el && el.lotoSteps[index]) {
+                el.lotoSteps[index].done = checked;
+                renderLotoChecklist(el);
+                saveToFirebase();
+            }
+        };
+        window.deleteLotoStep = function(index) {
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (el && el.lotoSteps) {
+                el.lotoSteps.splice(index, 1);
+                renderLotoChecklist(el);
+                updateModalSummaryStrip(el);
+                saveToFirebase();
+            }
+        };
+        function renderBomTable(el) {
+            let tbody = document.getElementById("bomBody");
+            tbody.innerHTML = "";
+            if (!el.spareParts) el.spareParts = [];
+            el.spareParts.forEach((part, index) => {
+                let tr = document.createElement("tr");
+                let tdName = document.createElement("td");
+                let inputName = document.createElement("input");
+                inputName.type = "text";
+                inputName.value = part.partName;
+                inputName.oninput = function() { part.partName = inputName.value; saveToFirebase(); };
+                tdName.appendChild(inputName);
+                let tdNum = document.createElement("td");
+                let inputNum = document.createElement("input");
+                inputNum.type = "text";
+                inputNum.value = part.partNum;
+                inputNum.oninput = function() { part.partNum = inputNum.value; saveToFirebase(); };
+                tdNum.appendChild(inputNum);
+                let tdBin = document.createElement("td");
+                let inputBin = document.createElement("input");
+                inputBin.type = "text";
+                inputBin.value = part.binLoc || "";
+                inputBin.oninput = function() { part.binLoc = inputBin.value; saveToFirebase(); };
+                tdBin.appendChild(inputBin);
+                let tdAction = document.createElement("td");
+                tdAction.style.textAlign = "center";
+                let delBtn = document.createElement("button");
+                delBtn.className = "danger";
+                delBtn.style.padding = "4px 8px";
+                delBtn.style.fontSize = "11px";
+                delBtn.style.minHeight = "auto";
+                delBtn.innerText = "X";
+                delBtn.onclick = function() {
+                    el.spareParts.splice(index, 1);
+                    renderBomTable(el);
+                    updateModalSummaryStrip(el);
+                    saveToFirebase();
+                };
+                tdAction.appendChild(delBtn);
+                tr.appendChild(tdName);
+                tr.appendChild(tdNum);
+                tr.appendChild(tdBin);
+                tr.appendChild(tdAction);
+                tbody.appendChild(tr);
+            });
+        }
+        window.addBomRow = function() {
+            triggerHaptic(15);
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (el) {
+                if (!el.spareParts) el.spareParts = [];
+                el.spareParts.push({ partName: "Spare Part / Belt / Relay", partNum: "PART-101", binLoc: "Aisle 1, Bin A-1" });
+                renderBomTable(el);
+                updateModalSummaryStrip(el);
+                saveToFirebase();
+            }
+        };
+        function renderWorkTickets(el) {
+            let box = document.getElementById("ticketsBox");
+            box.innerHTML = "";
+            if (!el.workTickets) el.workTickets = [];
+            if (el.workTickets.length === 0) {
+                box.innerHTML = `<span style="color: #64748b; font-style: italic;">No open breakdown tickets.</span>`;
+                return;
+            }
+            el.workTickets.forEach((t, idx) => {
+                let div = document.createElement("div");
+                div.className = "note-entry";
+                div.innerHTML = `<span class="note-timestamp">[${t.time}] PRIORITY: ${t.priority}</span> - ${t.desc} 
+                <button onclick="resolveWorkTicket(${idx})" style="width: auto; padding: 2px 8px; font-size: 10px; float: right; background: #10b981; min-height: auto;">Resolve</button>`;
+                box.appendChild(div);
+            });
+        }
+        window.addWorkTicket = function() {
+            triggerHaptic(15);
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            let desc = prompt("Enter breakdown / work order issue description:");
+            let priority = prompt("Enter priority (High, Medium, Low):", "High");
+            if (el && desc) {
+                if (!el.workTickets) el.workTickets = [];
+                let timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+                el.workTickets.unshift({ time: timestamp, priority: priority || "High", desc: desc });
+                renderWorkTickets(el);
+                updateModalSummaryStrip(el);
+                saveToFirebase();
+            }
+        };
+        window.resolveWorkTicket = function(index) {
+            triggerHaptic(15);
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (el && el.workTickets) {
+                el.workTickets.splice(index, 1);
+                renderWorkTickets(el);
+                updateModalSummaryStrip(el);
+                saveToFirebase();
+            }
+        };
+        window.closeModal = function() {
+            document.getElementById("modal-overlay").style.display = "none";
+            setSelection(null);
+            render();
+            saveToFirebase(true);
+        };
+        window.saveModalLiveChanges = function() {
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (el) {
+                el.name = document.getElementById("modalName").value;
+                el.partsNeeded = document.getElementById("modalPartsNeeded").checked;
+                if (el.type !== 'conveyance_line') {
+                    el.x = parseFloat(document.getElementById("modalX").value) || 0;
+                    el.y = parseFloat(document.getElementById("modalY").value) || 0;
+                }
+                if (el.type === 'asset') {
+                    el.category = document.getElementById("modalCategory").value;
+                    el.status = document.getElementById("modalStatus").value;
+                    el.parentId = document.getElementById("modalParentAsset").value;
+                    el.plcNode = document.getElementById("modalPlcNode").value;
+                    el.emoji = document.getElementById("modalEmoji").value || "📍";
+                    el.lastInspect = document.getElementById("modalLastInspect").value;
+                    el.pmDue = document.getElementById("modalPmDue").value;
+                    el.manualUrl = document.getElementById("modalManualUrl").value;
+                    el.runHours = document.getElementById("modalRunHours").value;
+                    el.temp = document.getElementById("modalTemp").value;
+                    el.vibration = document.getElementById("modalVibration").value;
+                    el.lube = document.getElementById("modalLube").value;
+                    el.utilityDraw = document.getElementById("modalUtilityDraw").value;
+                    el.estopZone = document.getElementById("modalEstopZone").value;
+                    el.vendorName = document.getElementById("modalVendorName").value;
+                    el.vendorContact = document.getElementById("modalVendorContact").value;
+                } else if (el.type !== 'conveyance_line') {
+                    el.w = parseFloat(document.getElementById("modalW").value) || 1;
+                    el.h = parseFloat(document.getElementById("modalH").value) || 1;
+                }
+                document.getElementById("modalTitle").innerText = `Edit: ${el.name}`;
+                updateModalSummaryStrip(el);
+                updateSelectionInspector();
+                render();
+                saveToFirebase();
+            }
+        };
+        window.handlePhotoUpload = async function(event) {
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (!el) return;
+            if (!el.photos) el.photos = [];
+            let files = event.target.files;
+            let statusSpan = document.getElementById("upload-status");
+            for (let file of files) {
+                try {
+                    statusSpan.innerText = `(Uploading ${file.name}...)`;
+                    let formData = new FormData();
+                    formData.append("file", file);
+                    let response = await fetch("https://imi1-map-uploader.curtisarmy21589.workers.dev", { method: "POST", body: formData });
+                    if (!response.ok) throw new Error("Upload failed");
+                    let result = await response.json();
+                    let photoUrl = result.url || result.fileUrl || (typeof result === 'string' ? result : null);
+                    if (!photoUrl) photoUrl = await response.text();
+                    if (photoUrl) {
+                        el.photos.push(photoUrl);
+                        renderPhotos(el);
+                        saveToFirebase(true);
+                    }
+                } catch (error) {
+                    console.error("Upload error:", error);
+                    alert("Failed to upload photo.");
+                }
+            }
+            statusSpan.innerText = "";
+            event.target.value = "";
+        };
+        function renderPhotos(el) {
+            let gallery = document.getElementById("modalPhotoGallery");
+            gallery.innerHTML = "";
+            if (!el.photos) el.photos = [];
+            el.photos.forEach((photoUrl, index) => {
+                let containerDiv = document.createElement("div");
+                containerDiv.className = "photo-thumb-container";
+                containerDiv.title = "Tap to enlarge photo";
+                containerDiv.onclick = () => openLightbox(photoUrl, el.name);
+                let img = document.createElement("img");
+                img.src = photoUrl;
+                let delBtn = document.createElement("button");
+                delBtn.className = "delete-photo-btn";
+                delBtn.innerHTML = "×";
+                delBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    el.photos.splice(index, 1);
+                    renderPhotos(el);
+                    saveToFirebase(true);
+                };
+                containerDiv.appendChild(img);
+                containerDiv.appendChild(delBtn);
+                gallery.appendChild(containerDiv);
+            });
+        }
+        window.openLightbox = function(url, itemName) {
+            document.getElementById("lightboxImage").src = url;
+            document.getElementById("lightboxCaption").innerText = itemName || "Photo Preview";
+            document.getElementById("lightbox-overlay").style.display = "flex";
+        };
+        window.closeLightbox = function() {
+            document.getElementById("lightbox-overlay").style.display = "none";
+        };
+        function renderSpreadsheet(el) {
+            let tbody = document.getElementById("spreadsheetBody");
+            tbody.innerHTML = "";
+            if (!el.spreadsheetData) el.spreadsheetData = [];
+            el.spreadsheetData.forEach((row, index) => {
+                let tr = document.createElement("tr");
+                let tdKey = document.createElement("td");
+                let inputKey = document.createElement("input");
+                inputKey.type = "text";
+                inputKey.value = row.key;
+                inputKey.oninput = function() { row.key = inputKey.value; saveToFirebase(); };
+                tdKey.appendChild(inputKey);
+                let tdVal = document.createElement("td");
+                let inputVal = document.createElement("input");
+                inputVal.type = "text";
+                inputVal.value = row.value;
+                inputVal.oninput = function() { row.value = inputVal.value; saveToFirebase(); };
+                tdVal.appendChild(inputVal);
+                let tdAction = document.createElement("td");
+                tdAction.style.textAlign = "center";
+                let delRowBtn = document.createElement("button");
+                delRowBtn.className = "danger";
+                delRowBtn.style.padding = "4px 8px";
+                delRowBtn.style.fontSize = "11px";
+                delRowBtn.style.minHeight = "auto";
+                delRowBtn.innerText = "X";
+                delRowBtn.onclick = function() {
+                    el.spreadsheetData.splice(index, 1);
+                    renderSpreadsheet(el);
+                    saveToFirebase();
+                };
+                tdAction.appendChild(delRowBtn);
+                tr.appendChild(tdKey);
+                tr.appendChild(tdVal);
+                tr.appendChild(tdAction);
+                tbody.appendChild(tr);
+            });
+        }
+        window.addSpreadsheetRow = function() {
+            triggerHaptic(15);
+            let id = parseInt(document.getElementById("modalElementId").value);
+            let el = elements.find(item => item.id === id);
+            if (el) {
+                if (!el.spreadsheetData) el.spreadsheetData = [];
+                el.spreadsheetData.push({ key: "New Field", value: "Value" });
+                renderSpreadsheet(el);
+                saveToFirebase();
+            }
+        };
+        window.deleteItemFromModal = function() {
+            let id = parseInt(document.getElementById("modalElementId").value);
+            if (confirm("Are you sure you want to delete this item?")) {
+                pushHistorySnapshot();
+                elements = elements.filter(item => item.id !== id);
+                closeModal();
+                triggerHaptic(30);
+            }
+        };
+
+        /* ==========================================
+           BULK / SINGLE ADD ZONES & ASSETS
+           ========================================== */
+        window.addDepartment = function() {
+            triggerHaptic(20);
+            pushHistorySnapshot();
+            const baseName = document.getElementById("newDeptName").value.trim() || "Zone";
+            const type = document.getElementById("newDeptType").value;
+            const startX = parseFloat(document.getElementById("newDeptX").value) || 0;
+            const startY = parseFloat(document.getElementById("newDeptY").value) || 0;
+            const w = parseFloat(document.getElementById("newDeptW").value) || 5;
+            const h = parseFloat(document.getElementById("newDeptH").value) || 5;
+            const count = Math.min(Math.max(parseInt(document.getElementById("zoneRepeatCount").value) || 1, 1), 50);
+            const stepX = parseFloat(document.getElementById("zoneStepX").value) || 0;
+            const stepY = parseFloat(document.getElementById("zoneStepY").value) || 0;
+            const meta = window._pendingZoneMeta;
+            window._pendingZoneMeta = null;
             let lastCreatedId = null;
             for (let i = 0; i < count; i++) {
-                const itemName = incrementTrailingNumber(name, i);
-                const newEl = {
+                const rows = [{ key: "Status", value: "Active" }];
+                if (meta && meta.fieldKey) rows.push({ key: meta.fieldKey, value: meta.fieldVal });
+                let newEl = {
                     id: Date.now() + i,
-                    layer: currentLayer,
-                    name: itemName,
+                    layer: currentLayer, 
+                    name: incrementTrailingNumber(baseName, i),
                     type: type,
-                    x: parseFloat((x + stepX * i).toFixed(2)),
-                    y: parseFloat((y + stepY * i).toFixed(2)),
+                    x: parseFloat((startX + (stepX * i)).toFixed(2)),
+                    y: parseFloat((startY + (stepY * i)).toFixed(2)),
                     w: w,
                     h: h,
                     photos: [],
-                    spreadsheetData: cloneData(baseRows)
+                    spreadsheetData: rows
                 };
                 elements.push(newEl);
                 lastCreatedId = newEl.id;
             }
             setSelection(lastCreatedId, false);
-            populateWayfindingOrigins();
             render();
             saveToFirebase(true);
         };
         window.addAsset = function() {
-            triggerHaptic(25);
-            let name = document.getElementById("newAssetName").value.trim();
-            let category = document.getElementById("newAssetCategory").value;
-            let status = document.getElementById("newAssetStatus").value;
-            let emoji = document.getElementById("newAssetEmoji").value.trim() || "📍";
-            let x = parseFloat(document.getElementById("newAssetX").value);
-            let y = parseFloat(document.getElementById("newAssetY").value);
-            let count = Math.min(Math.max(parseInt(document.getElementById("assetRepeatCount").value) || 1, 1), 50);
-            let stepX = parseFloat(document.getElementById("assetStepX").value) || 0;
-            let stepY = parseFloat(document.getElementById("assetStepY").value) || 0;
-            if (!name || isNaN(x) || isNaN(y)) {
-                alert("Please enter valid asset details.");
-                return;
-            }
+            triggerHaptic(20);
             pushHistorySnapshot();
-            const tpl = activeTemplatePreset ? cloneData(activeTemplatePreset) : null;
+            const baseName = document.getElementById("newAssetName").value.trim() || "Asset";
+            const category = document.getElementById("newAssetCategory").value;
+            const status = document.getElementById("newAssetStatus").value || "operational";
+            const emoji = document.getElementById("newAssetEmoji").value || "📍";
+            const startX = parseFloat(document.getElementById("newAssetX").value) || 0;
+            const startY = parseFloat(document.getElementById("newAssetY").value) || 0;
+            const count = Math.min(Math.max(parseInt(document.getElementById("assetRepeatCount").value) || 1, 1), 50);
+            const stepX = parseFloat(document.getElementById("assetStepX").value) || 0;
+            const stepY = parseFloat(document.getElementById("assetStepY").value) || 0;
+            const tpl = activeTemplatePreset;
             activeTemplatePreset = null;
             let lastCreatedId = null;
             for (let i = 0; i < count; i++) {
-                const itemName = incrementTrailingNumber(name, i);
-                const newEl = {
+                let newEl = {
                     id: Date.now() + i,
-                    layer: currentLayer,
-                    name: itemName,
+                    layer: currentLayer, 
+                    name: incrementTrailingNumber(baseName, i),
                     type: "asset",
                     category: category,
                     status: status,
                     emoji: emoji,
-                    x: parseFloat((x + stepX * i).toFixed(2)),
-                    y: parseFloat((y + stepY * i).toFixed(2)),
+                    x: parseFloat((startX + (stepX * i)).toFixed(2)),
+                    y: parseFloat((startY + (stepY * i)).toFixed(2)),
                     partsNeeded: false,
                     parentId: "",
                     plcNode: "",
@@ -4550,528 +4126,26 @@
                     lastInspect: "",
                     pmDue: "",
                     photos: [],
-                    spreadsheetData: tpl ? cloneData(tpl.spreadsheetData) : [{key: "Manufacturer", value: ""}]
+                    spreadsheetData: tpl ? cloneData(tpl.spreadsheetData) : [{key: "Asset Type", value: "Automation System Node"}]
                 };
                 elements.push(newEl);
                 lastCreatedId = newEl.id;
             }
             setSelection(lastCreatedId, false);
             populateParentAssetDropdown();
-            populateWayfindingOrigins();
-            renderPartsDirectory();
             render();
             saveToFirebase(true);
         };
-        /* ==========================================
-           MODAL INSPECTION & LIVE AUTO-SAVE
-           ========================================== */
-        function computeLineTotalUnits(pts) {
-            let total = 0;
-            for (let i = 1; i < pts.length; i++) {
-                total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-            }
-            return total;
-        }
-        function openModal(el) {
-            setSelection(el.id, false);
-            updatePasteButtonState();
-            document.getElementById("modalElementId").value = el.id;
-            document.getElementById("modalTitle").innerText = "Inspect & Edit: " + el.name;
-            document.getElementById("modalName").value = el.name;
-            document.getElementById("modalPartsNeeded").checked = el.partsNeeded === true;
-            const summaryStrip = document.getElementById("modalSummaryStrip");
-            if (summaryStrip) {
-                if (el.type === 'asset') {
-                    const rowLab = getRowLabel(Math.floor(el.y || 0));
-                    const colNum = ((el.x || 0) + 1).toFixed(1);
-                    const openTickets = (el.workTickets || []).length;
-                    summaryStrip.innerHTML = `<span><b>ID:</b> ${el.id}</span><span>•</span><span><b>Loc:</b> Row ${rowLab}, Col ${colNum}</span><span>•</span><span><b>Layer:</b> ${escapeHtml(el.layer || 'ground')}</span><span>•</span><span><b>Tickets:</b> ${openTickets}</span>`;
-                } else {
-                    summaryStrip.innerHTML = `<span><b>ID:</b> ${el.id}</span><span>•</span><span><b>Type:</b> ${escapeHtml(el.type)}</span><span>•</span><span><b>Layer:</b> ${escapeHtml(el.layer || 'ground')}</span>`;
-                }
-            }
-            const jumpBar = document.getElementById("modalJumpBar");
-            if (jumpBar) jumpBar.style.display = el.type === 'asset' ? "flex" : "none";
-            let lineLenBox = document.getElementById("modalLineLengthInfo");
-            if (el.type === 'conveyance_line') {
-                const units = computeLineTotalUnits(el.points || []);
-                const feet = Math.round(units * 25);
-                lineLenBox.style.display = "block";
-                lineLenBox.innerHTML = `📏 <b>Conveyance Run Span:</b> ${units.toFixed(2)} grid units (~${feet} ft) across ${(el.points || []).length} vertices`;
-            } else {
-                lineLenBox.style.display = "none";
-            }
-            let assetFields = document.getElementById("modalAssetFields");
-            let depContainer = document.getElementById("modalDependencyContainer");
-            let docLinkContainer = document.getElementById("modalDocLinkContainer");
-            let lotoContainer = document.getElementById("modalLotoContainer");
-            let pmContainer = document.getElementById("modalPmContainer");
-            let predContainer = document.getElementById("modalPredictiveContainer");
-            let utilContainer = document.getElementById("modalUtilitiesContainer");
-            let vendContainer = document.getElementById("modalVendorContainer");
-            let bomContainer = document.getElementById("modalBomContainer");
-            let ticketsContainer = document.getElementById("modalTicketsContainer");
-            let coordContainer = document.getElementById("modalCoordContainer");
-            let sizeContainer = document.getElementById("modalSizeContainer");
-            if (el.type === 'conveyance_line') {
-                assetFields.style.display = "none";
-                depContainer.style.display = "none";
-                docLinkContainer.style.display = "none";
-                lotoContainer.style.display = "none";
-                pmContainer.style.display = "none";
-                predContainer.style.display = "none";
-                utilContainer.style.display = "none";
-                vendContainer.style.display = "none";
-                bomContainer.style.display = "none";
-                ticketsContainer.style.display = "none";
-                coordContainer.style.display = "none";
-                sizeContainer.style.display = "none";
-            } else if (el.type === 'asset') {
-                assetFields.style.display = "flex";
-                depContainer.style.display = "flex";
-                docLinkContainer.style.display = "block";
-                lotoContainer.style.display = "block";
-                pmContainer.style.display = "flex";
-                predContainer.style.display = "flex";
-                utilContainer.style.display = "flex";
-                vendContainer.style.display = "flex";
-                bomContainer.style.display = "block";
-                ticketsContainer.style.display = "block";
-                coordContainer.style.display = "flex";
-                sizeContainer.style.display = "none";
-                populateCategoryDropdowns(null, el.category || "General");
-                populateParentAssetDropdown(el.parentId || "");
-                document.getElementById("modalStatus").value = el.status || "operational";
-                document.getElementById("modalEmoji").value = el.emoji || "📍";
-                document.getElementById("modalPlcNode").value = el.plcNode || "";
-                document.getElementById("modalManualUrl").value = el.manualUrl || "";
-                document.getElementById("modalX").value = el.x;
-                document.getElementById("modalY").value = el.y;
-                document.getElementById("modalLastInspect").value = el.lastInspect || "";
-                document.getElementById("modalPmDue").value = el.pmDue || "";
-                document.getElementById("modalRunHours").value = el.runHours || "";
-                document.getElementById("modalTemp").value = el.temp || "";
-                document.getElementById("modalVibration").value = el.vibration || "";
-                document.getElementById("modalLube").value = el.lube || "";
-                document.getElementById("modalUtilityDraw").value = el.utilityDraw || "";
-                document.getElementById("modalEstopZone").value = el.estopZone || "";
-                document.getElementById("modalVendorName").value = el.vendorName || "";
-                document.getElementById("modalVendorContact").value = el.vendorContact || "";
-                renderLotoChecklist(el.lotoSteps || []);
-                renderBomTable(el.spareParts || []);
-                renderTickets(el.workTickets || []);
-            } else {
-                assetFields.style.display = "none";
-                depContainer.style.display = "none";
-                docLinkContainer.style.display = "none";
-                lotoContainer.style.display = "none";
-                pmContainer.style.display = "none";
-                predContainer.style.display = "none";
-                utilContainer.style.display = "none";
-                vendContainer.style.display = "none";
-                bomContainer.style.display = "none";
-                ticketsContainer.style.display = "none";
-                coordContainer.style.display = "flex";
-                sizeContainer.style.display = "flex";
-                document.getElementById("modalX").value = el.x;
-                document.getElementById("modalY").value = el.y;
-                document.getElementById("modalW").value = el.w;
-                document.getElementById("modalH").value = el.h;
-            }
-            renderPhotoGallery(el.photos || []);
-            renderSpreadsheetTable(el.spreadsheetData || []);
-            document.getElementById("modal-overlay").style.display = "flex";
-        }
-        window.openManualUrl = function() {
-            let url = document.getElementById("modalManualUrl").value.trim();
-            if (url) window.open(url, "_blank");
-            else alert("No schematic/manual URL provided.");
-        };
-        function renderLotoChecklist(steps) {
-            let box = document.getElementById("lotoChecklistList");
-            box.innerHTML = "";
-            if (steps.length === 0) {
-                box.innerHTML = '<span style="color:#64748b; font-style:italic; font-size:11px;">No LOTO isolation steps configured.</span>';
-                return;
-            }
-            steps.forEach((s, index) => {
-                let div = document.createElement("div");
-                div.className = "loto-step";
-                div.innerHTML = `<input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleLotoStep(${index}, this.checked)" style="width:auto; margin:0; min-height:auto; transform: scale(1.2);"> 
-                <span style="${s.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'} flex:1;">${escapeHtml(s.step)}</span>
-                <button onclick="deleteLotoStep(${index})" class="danger" style="width:auto; padding:2px 6px; font-size:10px; min-height:auto;">X</button>`;
-                box.appendChild(div);
-            });
-        }
-        window.addLotoStep = function() {
-            triggerHaptic(20);
-            let stepText = document.getElementById("newLotoStepText").value.trim();
-            if (!stepText) return;
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el) {
-                if (!el.lotoSteps) el.lotoSteps = [];
-                el.lotoSteps.push({ step: stepText, done: false });
-                document.getElementById("newLotoStepText").value = "";
-                renderLotoChecklist(el.lotoSteps);
-                saveToFirebase(true);
-            }
-        };
-        window.toggleLotoStep = function(index, checked) {
-            triggerHaptic(15);
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el && el.lotoSteps[index]) {
-                el.lotoSteps[index].done = checked;
-                renderLotoChecklist(el.lotoSteps);
-                saveToFirebase(true);
-            }
-        };
-        window.deleteLotoStep = function(index) {
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el && el.lotoSteps) {
-                el.lotoSteps.splice(index, 1);
-                renderLotoChecklist(el.lotoSteps);
-                saveToFirebase(true);
-            }
-        };
-        function renderBomTable(parts) {
-            let tbody = document.getElementById("bomBody");
-            tbody.innerHTML = "";
-            parts.forEach((part, index) => {
-                let tr = document.createElement("tr");
-                let tdName = document.createElement("td");
-                let inputName = document.createElement("input");
-                inputName.type = "text";
-                inputName.value = part.partName || "";
-                inputName.placeholder = "Part Name";
-                inputName.oninput = function() { saveModalLiveChanges(); };
-                tdName.appendChild(inputName);
-                let tdNum = document.createElement("td");
-                let inputNum = document.createElement("input");
-                inputNum.type = "text";
-                inputNum.value = part.partNum || "";
-                inputNum.placeholder = "SKU / Model #";
-                inputNum.oninput = function() { saveModalLiveChanges(); };
-                tdNum.appendChild(inputNum);
-                let tdBin = document.createElement("td");
-                let inputBin = document.createElement("input");
-                inputBin.type = "text";
-                inputBin.value = part.binLoc || "";
-                inputBin.placeholder = "Shelf / Bin";
-                inputBin.oninput = function() { saveModalLiveChanges(); };
-                tdBin.appendChild(inputBin);
-                let tdDel = document.createElement("td");
-                tdDel.style.textAlign = "center";
-                let delBtn = document.createElement("button");
-                delBtn.className = "danger";
-                delBtn.style.padding = "2px 6px";
-                delBtn.style.fontSize = "11px";
-                delBtn.style.minHeight = "auto";
-                delBtn.innerText = "X";
-                delBtn.onclick = function() {
-                    let id = parseInt(document.getElementById("modalElementId").value);
-                    let el = elements.find(item => item.id === id);
-                    if (el && el.spareParts) {
-                        el.spareParts.splice(index, 1);
-                        renderBomTable(el.spareParts);
-                        renderPartsDirectory();
-                        saveToFirebase(true);
-                    }
-                };
-                tdDel.appendChild(delBtn);
-                tr.appendChild(tdName);
-                tr.appendChild(tdNum);
-                tr.appendChild(tdBin);
-                tr.appendChild(tdDel);
-                tbody.appendChild(tr);
-            });
-        }
-        window.addBomRow = function() {
-            triggerHaptic(15);
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el) {
-                if (!el.spareParts) el.spareParts = [];
-                el.spareParts.push({ partName: "", partNum: "", binLoc: "" });
-                renderBomTable(el.spareParts);
-                renderPartsDirectory();
-                saveToFirebase(true);
-            }
-        };
-        function renderTickets(tickets) {
-            let box = document.getElementById("ticketsBox");
-            box.innerHTML = "";
-            if (tickets.length === 0) {
-                box.innerHTML = '<span style="color:#64748b; font-style:italic;">No active breakdown tickets.</span>';
-                return;
-            }
-            tickets.forEach((t, idx) => {
-                let color = t.priority === 'Critical' ? '#ef4444' : (t.priority === 'High' ? '#f59e0b' : '#38bdf8');
-                let div = document.createElement("div");
-                div.className = "note-entry";
-                div.style.display = "flex";
-                div.style.justifyContent = "space-between";
-                div.style.alignItems = "center";
-                div.innerHTML = `<div><span class="note-timestamp" style="color:${color};">[${escapeHtml(t.time)}] (${escapeHtml(t.priority)}):</span> ${escapeHtml(t.desc)}</div>
-                <button onclick="resolveWorkTicket(${idx})" style="width:auto; padding:2px 6px; font-size:10px; min-height:auto;">Resolve</button>`;
-                box.appendChild(div);
-            });
-        }
-        window.addWorkTicket = function() {
-            triggerHaptic(20);
-            let desc = prompt("Enter breakdown or repair ticket description:");
-            if (!desc) return;
-            let priority = prompt("Enter priority (Low, Medium, High, Critical):", "High") || "Medium";
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el) {
-                if (!el.workTickets) el.workTickets = [];
-                let timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
-                el.workTickets.unshift({ time: timestamp, priority: priority, desc: desc });
-                renderTickets(el.workTickets);
-                render();
-                saveToFirebase(true);
-            }
-        };
-        window.resolveWorkTicket = function(idx) {
-            triggerHaptic(20);
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el && el.workTickets) {
-                el.workTickets.splice(idx, 1);
-                renderTickets(el.workTickets);
-                render();
-                saveToFirebase(true);
-            }
-        };
-        window.openLightbox = function(src, caption = "Asset Documentation Photo") {
-            triggerHaptic(15);
-            document.getElementById("lightboxImage").src = src;
-            document.getElementById("lightboxCaption").innerText = caption;
-            document.getElementById("lightbox-overlay").style.display = "flex";
-        };
-        window.closeLightbox = function() {
-            document.getElementById("lightbox-overlay").style.display = "none";
-        };
-        window.closeModal = function() {
-            saveModalLiveChanges(true);
-            document.getElementById("modal-overlay").style.display = "none";
-            renderPartsDirectory();
-            populateWayfindingOrigins();
-            render();
-        };
-        function renderPhotoGallery(photos) {
-            let gallery = document.getElementById("modalPhotoGallery");
-            gallery.innerHTML = "";
-            let assetName = document.getElementById("modalName").value || "Location Photo";
-            photos.forEach((src, index) => {
-                let containerDiv = document.createElement("div");
-                containerDiv.className = "photo-thumb-container";
-                let img = document.createElement("img");
-                img.src = src;
-                img.onclick = function() {
-                    openLightbox(src, `${assetName} (Photo #${index + 1})`);
-                };
-                let delBtn = document.createElement("button");
-                delBtn.className = "delete-photo-btn";
-                delBtn.innerText = "X";
-                delBtn.onclick = function(e) {
-                    e.stopPropagation();
-                    let id = parseInt(document.getElementById("modalElementId").value);
-                    let el = elements.find(item => item.id === id);
-                    if (el && el.photos) {
-                        el.photos.splice(index, 1);
-                        renderPhotoGallery(el.photos);
-                        saveToFirebase(true);
-                    }
-                };
-                containerDiv.appendChild(img);
-                containerDiv.appendChild(delBtn);
-                gallery.appendChild(containerDiv);
-            });
-        }
-        window.handlePhotoUpload = async function(event) {
-            let files = event.target.files;
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            let statusSpan = document.getElementById("upload-status");
-            if (!el || files.length === 0) return;
-            if (!el.photos) el.photos = [];
-            statusSpan.innerText = "(Compressing & Saving...)";
-            for (let file of files) {
-                if (file.type.startsWith("image/")) {
-                    let compressedBase64 = await compressImage(file);
-                    el.photos.push(compressedBase64);
-                }
-            }
-            renderPhotoGallery(el.photos);
-            statusSpan.innerText = "";
-            event.target.value = ""; 
-            saveToFirebase(true);
-        };
-        function compressImage(file) {
-            return new Promise((resolve) => {
-                let reader = new FileReader();
-                reader.onload = function(e) {
-                    let img = new Image();
-                    img.onload = function() {
-                        let canvas = document.createElement("canvas");
-                        let maxDim = 800; 
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxDim || height > maxDim) {
-                            if (width > height) {
-                                height *= maxDim / width;
-                                width = maxDim;
-                            } else {
-                                width *= maxDim / height;
-                                height = maxDim;
-                            }
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        let ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL("image/jpeg", 0.65)); 
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-        function renderSpreadsheetTable(data) {
-            let tbody = document.getElementById("spreadsheetBody");
-            tbody.innerHTML = "";
-            data.forEach((row, index) => {
-                let tr = document.createElement("tr");
-                let tdKey = document.createElement("td");
-                let inputKey = document.createElement("input");
-                inputKey.type = "text";
-                inputKey.value = row.key;
-                inputKey.placeholder = "Field Name";
-                inputKey.oninput = function() { saveModalLiveChanges(); };
-                tdKey.appendChild(inputKey);
-                let tdVal = document.createElement("td");
-                let inputVal = document.createElement("input");
-                inputVal.type = "text";
-                inputVal.value = row.value;
-                inputVal.placeholder = "Value";
-                inputVal.oninput = function() { saveModalLiveChanges(); };
-                tdVal.appendChild(inputVal);
-                let tdDel = document.createElement("td");
-                tdDel.style.textAlign = "center";
-                let delBtn = document.createElement("button");
-                delBtn.className = "danger";
-                delBtn.style.padding = "2px 6px";
-                delBtn.style.fontSize = "11px";
-                delBtn.style.minHeight = "auto";
-                delBtn.innerText = "X";
-                delBtn.onclick = function() {
-                    let id = parseInt(document.getElementById("modalElementId").value);
-                    let el = elements.find(item => item.id === id);
-                    if (el) {
-                        el.spreadsheetData.splice(index, 1);
-                        renderSpreadsheetTable(el.spreadsheetData);
-                        saveToFirebase(true);
-                    }
-                };
-                tdDel.appendChild(delBtn);
-                tr.appendChild(tdKey);
-                tr.appendChild(tdVal);
-                tr.appendChild(tdDel);
-                tbody.appendChild(tr);
-            });
-        }
-        window.addSpreadsheetRow = function() {
-            triggerHaptic(15);
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (el) {
-                if (!el.spreadsheetData) el.spreadsheetData = [];
-                el.spreadsheetData.push({ key: "", value: "" });
-                renderSpreadsheetTable(el.spreadsheetData);
-                saveToFirebase(true);
-            }
-        };
-        window.saveModalLiveChanges = function(immediate = false) {
-            let id = parseInt(document.getElementById("modalElementId").value);
-            let el = elements.find(item => item.id === id);
-            if (!el) return;
-            el.name = document.getElementById("modalName").value;
-            el.partsNeeded = document.getElementById("modalPartsNeeded").checked;
-            document.getElementById("modalTitle").innerText = "Inspect & Edit: " + el.name;
-            if (el.type === 'asset') {
-                el.category = document.getElementById("modalCategory").value;
-                el.status = document.getElementById("modalStatus").value;
-                el.emoji = document.getElementById("modalEmoji").value.trim() || "📍";
-                el.parentId = document.getElementById("modalParentAsset").value;
-                el.plcNode = document.getElementById("modalPlcNode").value;
-                el.manualUrl = document.getElementById("modalManualUrl").value;
-                el.x = parseFloat(document.getElementById("modalX").value) || 0;
-                el.y = parseFloat(document.getElementById("modalY").value) || 0;
-                el.lastInspect = document.getElementById("modalLastInspect").value;
-                el.pmDue = document.getElementById("modalPmDue").value;
-                el.runHours = document.getElementById("modalRunHours").value;
-                el.temp = document.getElementById("modalTemp").value;
-                el.vibration = document.getElementById("modalVibration").value;
-                el.lube = document.getElementById("modalLube").value;
-                el.utilityDraw = document.getElementById("modalUtilityDraw").value;
-                el.estopZone = document.getElementById("modalEstopZone").value;
-                el.vendorName = document.getElementById("modalVendorName").value;
-                el.vendorContact = document.getElementById("modalVendorContact").value;
-                let bomRows = document.querySelectorAll("#bomBody tr");
-                let updatedParts = [];
-                bomRows.forEach(tr => {
-                    let inputs = tr.querySelectorAll("input");
-                    if (inputs.length >= 3) {
-                        updatedParts.push({ partName: inputs[0].value, partNum: inputs[1].value, binLoc: inputs[2].value });
-                    }
-                });
-                el.spareParts = updatedParts;
-            } else if (el.type !== 'conveyance_line') {
-                el.x = parseFloat(document.getElementById("modalX").value) || 0;
-                el.y = parseFloat(document.getElementById("modalY").value) || 0;
-                el.w = parseFloat(document.getElementById("modalW").value) || 1;
-                el.h = parseFloat(document.getElementById("modalH").value) || 1;
-            }
-            let rows = document.querySelectorAll("#spreadsheetBody tr");
-            let updatedData = [];
-            rows.forEach(tr => {
-                let inputs = tr.querySelectorAll("input");
-                if (inputs.length >= 2) {
-                    updatedData.push({ key: inputs[0].value, value: inputs[1].value });
-                }
-            });
-            el.spreadsheetData = updatedData;
-            updateSelectionInspector();
-            render();
-            saveToFirebase(immediate);
-        };
-        window.deleteItemFromModal = function() {
-            triggerHaptic(30);
-            let id = parseInt(document.getElementById("modalElementId").value);
-            if (confirm("Are you sure you want to delete this item from the layout?")) {
-                pushHistorySnapshot();
-                elements = elements.filter(item => item.id !== id);
-                setSelection(null);
-                closeModal();
-                populateWayfindingOrigins();
-                renderPartsDirectory();
-                render();
-                saveToFirebase(true);
-            }
-        };
-        // Initialize UI & Realtime Sync
+
+        // Initial Boot
+        buildStaticGrid();
         populateCategoryDropdowns();
         populateParentAssetDropdown();
-        populateWayfindingOrigins();
         populateAllShiftDropdowns();
         renderAllActionLists();
-        renderPartsDirectory();
-        buildStaticGrid();
-        setMode(currentMode);
+        updateHistoryButtons();
+        updatePasteButtonState();
+        render();
         initFirebaseLiveSync();
     </script>
 </body>
