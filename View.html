@@ -74,36 +74,36 @@
                 box-shadow: 0 4px 10px rgba(0,0,0,0.5);
             }
             #sidebar.collapsed { display: none; }
-                            #offline-status-banner {
-            display: none;
-            position: absolute;
-            top: 46px;
-            left: 10px;
-            z-index: 16;
-            background: rgba(127, 29, 29, 0.95);
-            border: 1px solid #ef4444;
-            color: #fef2f2;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: bold;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.65);
-            pointer-events: auto;
-        }
-        #offline-status-banner button {
-            width: auto;
-            min-height: auto;
-            padding: 3px 8px;
-            font-size: 10px;
-            margin: 0;
-            background: #fef2f2;
-            color: #7f1d1d;
-            border: none;
-            border-radius: 4px;
-        }
-        #canvas-container { height: 100%; flex-grow: 1; }
+            #offline-status-banner {
+                display: none;
+                position: absolute;
+                top: 46px;
+                left: 10px;
+                z-index: 16;
+                background: rgba(127, 29, 29, 0.95);
+                border: 1px solid #ef4444;
+                color: #fef2f2;
+                padding: 6px 12px;
+                border-radius: 6px;
+                font-size: 11px;
+                font-weight: bold;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 6px 16px rgba(0,0,0,0.65);
+                pointer-events: auto;
+            }
+            #offline-status-banner button {
+                width: auto;
+                min-height: auto;
+                padding: 3px 8px;
+                font-size: 10px;
+                margin: 0;
+                background: #fef2f2;
+                color: #7f1d1d;
+                border: none;
+                border-radius: 4px;
+            }
+            #canvas-container { height: 100%; flex-grow: 1; }
         }
         h2, h3, h4 { margin: 0 0 5px 0; color: #38bdf8; font-size: 15px; }
         h4 { color: #f59e0b; font-size: 12px; margin-top: 8px; border-bottom: 1px solid #1f2d3d; padding-bottom: 2px; }
@@ -653,7 +653,6 @@
         </div>
         <div id="coord-display">Col: -- | Row: --</div>
         <div id="sync-status">Connected (View Only)</div>
-
         <!-- LIVE LAYER STATUS SUMMARY -->
         <div id="layer-status-strip" title="Live asset counts in current view">
             <span class="status-chip"><span style="color:#10b981;">●</span> OK: <span id="statOkCount">0</span></span>
@@ -879,7 +878,7 @@
                 <button class="filter-pill" id="tourToggleBtn" onclick="startGuidedFloorTour()" style="border-color:#10b981; color:#34d399;">🧭 New Tech Tour</button>
             </div>
         </div>
-                <!-- OFFLINE / RECONNECT BANNER -->
+        <!-- OFFLINE / RECONNECT BANNER -->
         <div id="offline-status-banner">
             <span id="offlineBannerText">⚠️ Offline — Showing cached layout</span>
             <button onclick="reconnectLiveSync()">↻ Retry Live Sync</button>
@@ -907,7 +906,7 @@
                 <strong id="tourStepTitle" style="color:#38bdf8; font-size:12px; flex:1;">Locate Main Water Shutoffs</strong>
                 <button onclick="stopGuidedFloorTour()" style="width:auto; min-height:auto; padding:2px 8px; font-size:10px; background:#334155; color:#e2e8f0; margin:0;">✕ End Tour</button>
             </div>
-            <div id="tourStepDesc" style="color:#e2e8f0; font-size:11px; line-height:1.4; margin-bottom:6px;"></div>
+            <div id="tourStepDesc" style="color:#e0e1dd; font-size:11px; line-height:1.4; margin-bottom:6px;"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <span id="tourStepCountInfo" style="color:#94a3b8; font-size:10px;"></span>
                 <div style="display:flex; gap:6px;">
@@ -1378,7 +1377,138 @@
             { name: "LOTO Isolation", color: "#a855f7" },
             { name: "General", color: "#94a3b8" }
         ];
-        let elements = [];
+
+        // Roof-layer-only assets parsed from the roof layout screenshot
+        const roofLayerAssets = [
+            // Top / North-West & North-Center RTUs & Exhaust Fans
+            { id: 9001, name: "RTU_C01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 11.5, y: 0.4 },
+            { id: 9002, name: "EF_A03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 14.5, y: 0.4 },
+
+            // HVLS Fans (Top Row)
+            { id: 9003, name: "HVLS_07", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 3.5, y: 1.3 },
+            { id: 9004, name: "HVLS_06", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 6.5, y: 1.3 },
+            { id: 9005, name: "HVLS_05", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 9.5, y: 1.3 },
+            { id: 9006, name: "HVLS_04", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 15.5, y: 1.3 },
+            { id: 9007, name: "HVLS_03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 18.0, y: 1.3 },
+            { id: 9008, name: "HVLS_02", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "🌬️", x: 21.5, y: 1.3 },
+            { id: 9009, name: "HVLS_01", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "🌬️", x: 24.5, y: 1.3 },
+
+            // Upper RTU Bank (RTU_A28 down to RTU_A22)
+            { id: 9010, name: "RTU_A28", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 2.0 },
+            { id: 9011, name: "RTU_A27", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 2.0 },
+            { id: 9012, name: "RTU_A26", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 2.0 },
+            { id: 9013, name: "RTU_A25", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 2.0 },
+            { id: 9014, name: "RTU_A24", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 2.0 },
+            { id: 9015, name: "RTU_A23", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 23.5, y: 2.0 },
+            { id: 9016, name: "RTU_A22", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 27.0, y: 2.0 },
+
+            // Left Edge HVLS Fans & Zone Sensors
+            { id: 9017, name: "HVLS_08", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 0.4, y: 2.7 },
+            { id: 9018, name: "ZN_0101", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 3.1, y: 2.8 },
+            { id: 9019, name: "RTU_A38", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 4.5, y: 2.8 },
+            { id: 9020, name: "ZN_0102", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 7.4, y: 2.8 },
+            { id: 9021, name: "RTU_A37", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 8.5, y: 2.8 },
+            { id: 9022, name: "ZN_0103", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 11.4, y: 2.8 },
+            { id: 9023, name: "RTU_A36", type: "asset", layer: "roof", category: "HVAC", status: "maintenance", emoji: "❄️", x: 12.6, y: 2.8 },
+            { id: 9024, name: "ZN_0104", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 15.2, y: 2.8 },
+            { id: 9025, name: "RTU_A35", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 17.2, y: 2.8 },
+            { id: 9026, name: "ZN_0105", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 19.6, y: 2.8 },
+            { id: 9027, name: "RTU_A34", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.0, y: 2.8 },
+            { id: 9028, name: "ZN_0106", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 23.4, y: 2.8 },
+            { id: 9029, name: "RTU_A33", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 24.8, y: 2.8 },
+            { id: 9030, name: "ZN_0107", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 27.1, y: 2.8 },
+
+            // RTU_A43 & HVLS_09
+            { id: 9031, name: "RTU_A43", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 3.8 },
+            { id: 9032, name: "HVLS_09", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 0.4, y: 4.5 },
+
+            // Mid-Upper RTU Bank (RTU_A21 to RTU_A15)
+            { id: 9033, name: "RTU_A21", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 5.0 },
+            { id: 9034, name: "RTU_A20", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 5.0 },
+            { id: 9035, name: "RTU_A19", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 5.0 },
+            { id: 9036, name: "RTU_A18", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 5.0 },
+            { id: 9037, name: "RTU_A17", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 5.0 },
+            { id: 9038, name: "RTU_A16", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 23.5, y: 5.0 },
+            { id: 9039, name: "RTU_A15", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 27.0, y: 5.0 },
+
+            // HVLS_10 & Mid Zone Sensors / RTUs
+            { id: 9040, name: "HVLS_10", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 0.4, y: 6.0 },
+            { id: 9041, name: "ZN_0108", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 3.1, y: 6.2 },
+            { id: 9042, name: "ZN_0109", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 7.4, y: 6.2 },
+            { id: 9043, name: "ZN_0110", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 11.4, y: 6.2 },
+            { id: 9044, name: "ZN_0111", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 15.2, y: 6.2 },
+            { id: 9045, name: "ZN_0112", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 19.6, y: 6.2 },
+            { id: 9046, name: "RTU_A32", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.0, y: 6.2 },
+            { id: 9047, name: "ZN_0113", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 23.4, y: 6.2 },
+            { id: 9048, name: "RTU_A31", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 24.8, y: 6.2 },
+            { id: 9049, name: "ZN_0114", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 27.1, y: 6.2 },
+
+            // RTU_A13, RTU_A12, RTU_A11, RTU_A10
+            { id: 9050, name: "RTU_A13", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 7.0 },
+            { id: 9051, name: "RTU_A12", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 7.0 },
+            { id: 9052, name: "RTU_A11", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 7.0 },
+            { id: 9053, name: "RTU_A10", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 7.0 },
+
+            // Exhaust Fans EF_A04 & EF_A05 + Right-Side RTU_C02 & EF_A01
+            { id: 9054, name: "EF_A04", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 7.5, y: 7.8 },
+            { id: 9055, name: "EF_A05", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 15.8, y: 7.8 },
+            { id: 9056, name: "RTU_C02", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "❄️", x: 28.8, y: 7.1 },
+            { id: 9057, name: "EF_A01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 28.9, y: 8.1 },
+
+            // RTU_A14, RTU_A09, RTU_A08
+            { id: 9058, name: "RTU_A14", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 8.0 },
+            { id: 9059, name: "RTU_A09", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.5, y: 8.0 },
+            { id: 9060, name: "RTU_A08", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 26.5, y: 8.0 },
+
+            // RTU_A39, RTU_A40, RTU_A41, RTU_A42, RTU_A30, RTU_A29
+            { id: 9061, name: "RTU_A39", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 3.5, y: 8.9 },
+            { id: 9062, name: "RTU_A40", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 7.5, y: 8.9 },
+            { id: 9063, name: "RTU_A41", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 11.5, y: 8.9 },
+            { id: 9064, name: "RTU_A42", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 16.5, y: 8.9 },
+            { id: 9065, name: "RTU_A30", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 20.5, y: 8.9 },
+            { id: 9066, name: "RTU_A29", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 25.0, y: 8.9 },
+
+            // Lower Zone Sensors (ZN_0115 to ZN_0121)
+            { id: 9067, name: "ZN_0115", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 3.1, y: 9.8 },
+            { id: 9068, name: "ZN_0116", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 7.4, y: 9.8 },
+            { id: 9069, name: "ZN_0117", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 11.4, y: 9.8 },
+            { id: 9070, name: "ZN_0118", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 15.2, y: 9.8 },
+            { id: 9071, name: "ZN_0119", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 19.6, y: 9.8 },
+            { id: 9072, name: "ZN_0120", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 23.4, y: 9.8 },
+            { id: 9073, name: "ZN_0121", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 27.1, y: 9.8 },
+
+            // Bottom / South RTU Bank & Exhaust Fans (RTU_A07 to RTU_A01, EF_01, EF_02, RTU_17, RTU_18, RTU_C03, EF_A02)
+            { id: 9074, name: "RTU_A07", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "❄️", x: 1.5, y: 10.8 },
+            { id: 9075, name: "RTU_A06", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 10.8 },
+            { id: 9076, name: "RTU_A05", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 10.8 },
+            { id: 9077, name: "RTU_A04", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 10.8 },
+            { id: 9078, name: "RTU_A03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 10.8 },
+            { id: 9079, name: "RTU_A02", type: "asset", layer: "roof", category: "HVAC", status: "maintenance", emoji: "❄️", x: 23.0, y: 10.8 },
+            { id: 9080, name: "RTU_A44", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 25.0, y: 10.8 },
+            { id: 9081, name: "RTU_A01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 27.3, y: 10.8 },
+
+            { id: 9082, name: "EF_01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 6.3, y: 11.7 },
+            { id: 9083, name: "RTU_17", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 7.7, y: 11.7 },
+            { id: 9084, name: "EF_02", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 0.4, y: 12.3 },
+            { id: 9085, name: "RTU_18", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.9, y: 12.3 },
+            { id: 9086, name: "RTU_C03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.7, y: 11.9 },
+            { id: 9087, name: "EF_A02", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 23.5, y: 11.9 }
+        ];
+
+        function ensureRoofLayerAssets(existingElements) {
+            const list = Array.isArray(existingElements) ? [...existingElements] : [];
+            const hasRoofAssets = list.some(el => (el.layer || 'ground') === 'roof');
+            if (!hasRoofAssets) {
+                return [...list, ...roofLayerAssets];
+            }
+            const existingNames = new Set(
+                list.filter(el => (el.layer || 'ground') === 'roof').map(el => (el.name || '').trim().toUpperCase())
+            );
+            const missingRoof = roofLayerAssets.filter(ra => !existingNames.has(ra.name.toUpperCase()));
+            return missingRoof.length > 0 ? [...list, ...missingRoof] : list;
+        }
+
+        let elements = [...roofLayerAssets];
         let shiftLogs = [];
         let safetyLogs = [];
         let tomLogs = [];
@@ -2401,7 +2531,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 setTimeout(() => toast.remove(), 250);
             }, 3400);
         }
-
         /* NEAREST UTILITY / LOTO ISOLATION LOOKUP */
         function findNearestIsolationAssets(targetEl, limit = 3) {
             const targetCenter = getElementWorldCenter(targetEl);
@@ -2419,16 +2548,18 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 .sort((a, b) => parseFloat(a.distGrids) - parseFloat(b.distGrids))
                 .slice(0, limit);
         }
-
         function applyLayoutData(data) {
             if (!data) return;
             if (data.elements) {
-                elements = data.elements.map(el => {
+                const mapped = data.elements.map(el => {
                     if (el.type === 'conveyance_line' && !el.points && el.x1 !== undefined) {
                         el.points = [{x: el.x1, y: el.y1}, {x: el.x2, y: el.y2}];
                     }
                     return el;
                 });
+                elements = ensureRoofLayerAssets(mapped);
+            } else {
+                elements = ensureRoofLayerAssets(elements);
             }
             if (data.categories) categories = data.categories;
             if (data.shiftLogs) shiftLogs = data.shiftLogs;
@@ -2444,7 +2575,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (data.safetyActions) safetyActions = data.safetyActions;
             if (data.tomActions) tomActions = data.tomActions;
         }
-
         function refreshAllViewerPanels() {
             populateAllShiftDropdowns();
             renderAllActionLists();
@@ -2455,7 +2585,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             renderShiftLogs('tom', document.getElementById('tomFilterSelect').value);
             render();
         }
-
         /* OFFLINE BANNER & LIVE RECONNECT */
         let isOfflineMode = false;
         function setOfflineBannerState(offline, msgText) {
@@ -2476,7 +2605,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             setOfflineBannerState(false);
             loadFromFirebase();
         });
-
         /* TODAY-ONLY LOG FILTER & CLEAR COMPLETED ACTION ITEMS */
         const todayOnlyLogState = { tech: false, ops: false, safety: false, tom: false };
         window.toggleTodayOnlyLogs = function(cat) {
@@ -2506,7 +2634,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             saveToFirebase();
             showToast("Cleared completed tasks.", "success");
         };
-
         /* RAF-BATCHED RENDER SCHEDULER FOR SMOOTH PAN/ZOOM & UPDATES */
         let renderRafId = null;
         function scheduleRender() {
@@ -2516,7 +2643,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 render();
             });
         }
-
         /* URL QUERY DEEP-LINKING (?asset=ID&layer=NAME&filter=TYPE) */
         let deepLinkApplied = false;
         function applyUrlDeepLinks() {
@@ -2543,7 +2669,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             }
             deepLinkApplied = true;
         }
-
         function loadFromLocalCache() {
             let loadedFromCache = false;
             try {
@@ -2561,12 +2686,12 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 console.warn("Cache fallback unavailable:", cacheErr);
             }
             if (!loadedFromCache) {
+                elements = ensureRoofLayerAssets([]);
                 syncStatus.innerText = "Offline / No Cached Data";
                 syncStatus.style.color = "#ef4444";
             }
             refreshAllViewerPanels();
         }
-
         let unsubscribeLayout = null;
         function loadFromFirebase() {
             const docRef = doc(db, "layouts", "facility_main");
@@ -2578,6 +2703,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     try {
                         localStorage.setItem("cached_layout", JSON.stringify({
                             ...data,
+                            elements: elements,
                             updatedAt: data.updatedAt || new Date().toISOString()
                         }));
                     } catch (e) {}
@@ -2586,6 +2712,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     setOfflineBannerState(false);
                     applyUrlDeepLinks();
                 } else {
+                    elements = ensureRoofLayerAssets([]);
                     syncStatus.innerText = "No Data Found";
                 }
                 refreshAllViewerPanels();
@@ -3456,7 +3583,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             buildingWall.setAttribute("stroke", "#38bdf8");
             buildingWall.setAttribute("stroke-width", "2");
             viewport.appendChild(buildingWall);
-
             // Subtle Building Orientation Watermarks (Toggleable)
             if (showZoneLabels) {
                 const zoneGuides = [
@@ -3490,7 +3616,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     viewport.appendChild(zTxt);
                 });
             }
-
             let layerTitleName = currentLayer.replace(/_/g, ' ').toUpperCase();
             let topLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
             topLabel.setAttribute("x", 0.5 * gridSize);
@@ -3531,477 +3656,491 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 if (searchQuery) {
                     let matchesName = el.name && el.name.toLowerCase().includes(searchQuery);
                     let matchesCat = el.category && el.category.toLowerCase().includes(searchQuery);
-                    let matchesId = el.id !== undefined && el.id.toString().includes(searchQuery);
+                    let matchesId = el.id && String(el.id).toLowerCase().includes(searchQuery);
                     let matchesPlc = el.plcNode && el.plcNode.toLowerCase().includes(searchQuery);
-                    if (!matchesName && !matchesCat && !matchesId && !matchesPlc) return false;
+                    return matchesName || matchesCat || matchesId || matchesPlc;
                 }
-                if (activeQuickFilter === 'down') return el.status === 'down';
-                if (activeQuickFilter === 'pm_due') return getPmAlertStatus(el.pmDue) === 'overdue';
-                if (activeQuickFilter === 'parts_needed') return el.partsNeeded === true;
-                if (activeQuickFilter === 'water') return el.layer === 'water' || (el.category && el.category.toLowerCase().includes('water'));
-                if (activeQuickFilter === 'estop') return el.estopZone || (el.category && el.category.toLowerCase().includes('safety'));
-                if (currentLayer === 'assets') return el.type === 'asset' || el.type === 'conveyance_line';
-                if (currentLayer === 'conveyance') return el.type === 'conveyance_line' || el.type === 'conveyance_run';
-                if (currentLayer === 'loto') return el.type === 'asset' && el.category === 'LOTO Isolation';
-                return (el.layer || 'ground') === currentLayer;
+                if (activeQuickFilter !== 'all') {
+                    if (activeQuickFilter === 'down') return el.status === 'down';
+                    if (activeQuickFilter === 'pm_due') return getPmAlertStatus(el.pmDue) === 'overdue';
+                    if (activeQuickFilter === 'parts_needed') return el.partsNeeded === true;
+                    if (activeQuickFilter === 'water') return el.layer === 'water' || (el.category && el.category.toLowerCase().includes('water'));
+                    if (activeQuickFilter === 'estop') return el.estopZone || (el.category && el.category.toLowerCase().includes('safety'));
+                }
+                let elLayer = el.layer || 'ground';
+                if (currentLayer === 'assets') {
+                    return el.type === 'asset' || el.type === 'conveyance_line';
+                }
+                return elLayer === currentLayer;
             });
             currentSearchMatches = searchQuery ? visibleElements : [];
-            updateLayerStatusStrip(visibleElements);
-            const countEl = document.getElementById("searchMatchCount");
-            if (countEl) {
-                countEl.innerText = searchQuery ? `${visibleElements.length} match${visibleElements.length === 1 ? '' : 'es'}` : "";
+            const matchCountEl = document.getElementById("searchMatchCount");
+            if (matchCountEl) {
+                matchCountEl.innerText = searchQuery ? `${visibleElements.length} match${visibleElements.length === 1 ? '' : 'es'}` : "";
             }
+            updateLayerStatusStrip(visibleElements);
             visibleElements.forEach(el => {
+                let isSelected = (el.id === selectedId);
                 let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
                 g.setAttribute("class", "item-group");
-                g.addEventListener("pointerdown", (e) => {
-                    itemTapState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
-                });
-                g.addEventListener("pointermove", (e) => {
-                    if (itemTapState.pointerId === e.pointerId) {
-                        if (Math.hypot(e.clientX - itemTapState.startX, e.clientY - itemTapState.startY) > 6) {
-                            itemTapState.moved = true;
-                        }
-                    }
-                });
-                g.addEventListener("pointerup", (e) => {
-                    if (itemTapState.pointerId === e.pointerId && !itemTapState.moved && activePointers.size <= 1) {
-                        e.stopPropagation();
-                        isPanning = false;
-                        container.classList.remove("panning");
-                        activePointers.delete(e.pointerId);
-                        openModal(el);
-                    }
-                    itemTapState.pointerId = null;
-                });
-                if (el.type === 'conveyance_line') {
-                    let pts = el.points || [];
-                    if (pts.length >= 2) {
-                        let pathStr = `M ${pts[0].x * gridSize} ${pts[0].y * gridSize}`;
-                        for (let i = 1; i < pts.length; i++) {
-                            pathStr += ` L ${pts[i].x * gridSize} ${pts[i].y * gridSize}`;
-                        }
-                        let path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                        path.setAttribute("d", pathStr);
-                        path.setAttribute("fill", "none");
-                        path.setAttribute("stroke", el.conveyanceType === 'flex' ? "#fbbf24" : "#22d3ee");
-                        path.setAttribute("stroke-width", el.conveyanceType === 'flex' ? "4" : "6");
-                        if (el.conveyanceType === 'flex') path.setAttribute("stroke-dasharray", "6,4");
-                        
-                        let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                        let midPt = pts[Math.floor(pts.length / 2)];
-                        text.setAttribute("x", midPt.x * gridSize);
-                        text.setAttribute("y", (midPt.y * gridSize) - 6);
-                        text.setAttribute("text-anchor", "middle");
-                        text.setAttribute("fill", "#fff");
-                        text.setAttribute("font-size", "10px");
-                        text.setAttribute("font-weight", "bold");
-                        text.textContent = el.name;
-                        g.appendChild(path);
-                        g.appendChild(text);
-                    }
-                } else if (el.type === 'asset') {
-                    let cx = (el.x * gridSize) + (gridSize / 2);
-                    let cy = (el.y * gridSize) + (gridSize / 2);
-                    let catColor = getCategoryColor(el.category);
-                    let statusColor = getStatusColor(el.status || 'operational');
-                    let pmAlert = getPmAlertStatus(el.pmDue);
-                    if (searchQuery) {
-                        let searchRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        searchRing.setAttribute("cx", cx);
-                        searchRing.setAttribute("cy", cy);
-                        searchRing.setAttribute("class", "search-highlight-ring");
-                        g.appendChild(searchRing);
-                    }
-                    if (pmAlert !== 'none') {
-                        let pulseRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        pulseRing.setAttribute("cx", cx);
-                        pulseRing.setAttribute("cy", cy);
-                        pulseRing.setAttribute("class", pmAlert === 'overdue' ? 'pm-overdue-pulse' : 'pm-due-pulse');
-                        g.appendChild(pulseRing);
-                    }
-                    let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    circle.setAttribute("cx", cx);
-                    circle.setAttribute("cy", cy);
-                    circle.setAttribute("r", 7); 
-                    circle.setAttribute("fill", "#111b27");
-                    circle.setAttribute("stroke", catColor);
-                    circle.setAttribute("stroke-width", "2");
-                    let statusDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    statusDot.setAttribute("cx", cx + 6);
-                    statusDot.setAttribute("cy", cy - 6);
-                    statusDot.setAttribute("r", 3);
-                    statusDot.setAttribute("fill", statusColor);
-                    statusDot.setAttribute("stroke", "#0b131d");
-                    statusDot.setAttribute("stroke-width", "1");
-                    let emojiText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    emojiText.setAttribute("x", cx);
-                    emojiText.setAttribute("y", cy + 1);
-                    emojiText.setAttribute("text-anchor", "middle");
-                    emojiText.setAttribute("dominant-baseline", "central");
-                    emojiText.setAttribute("font-size", "9px");
-                    emojiText.style.pointerEvents = "none";
-                    emojiText.textContent = el.emoji || "📍";
-                    /* PARTS NEEDED MAP BADGE */
-                    if (el.partsNeeded) {
-                        let partsBadge = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                        partsBadge.setAttribute("x", cx - 12);
-                        partsBadge.setAttribute("y", cy - 7);
-                        partsBadge.setAttribute("font-size", "10px");
-                        partsBadge.style.pointerEvents = "none";
-                        partsBadge.textContent = "📦";
-                        g.appendChild(partsBadge);
-                    }
-                    let popupGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-                    popupGroup.setAttribute("class", "asset-popup");
-                    let boxWidth = (el.name.length * 6.5) + 12;
-                    let popupBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-                    popupBg.setAttribute("x", cx - (boxWidth / 2));
-                    popupBg.setAttribute("y", cy - 28);
-                    popupBg.setAttribute("width", boxWidth);
-                    popupBg.setAttribute("height", 18);
-                    popupBg.setAttribute("rx", 4);
-                    popupBg.setAttribute("fill", "#0b131d");
-                    popupBg.setAttribute("stroke", catColor);
-                    popupBg.setAttribute("stroke-width", "1.5");
-                    let popupText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    popupText.setAttribute("x", cx);
-                    popupText.setAttribute("y", cy - 16);
-                    popupText.setAttribute("text-anchor", "middle");
-                    popupText.setAttribute("fill", "#ffffff");
-                    popupText.setAttribute("font-size", "10px");
-                    popupText.setAttribute("font-weight", "bold");
-                    popupText.textContent = el.name;
-                    popupGroup.appendChild(popupBg);
-                    popupGroup.appendChild(popupText);
-                    g.appendChild(circle);
-                    g.appendChild(statusDot);
-                    g.appendChild(emojiText);
-                    g.appendChild(popupGroup);
-                } else {
-                    let rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-                    rect.setAttribute("x", el.x * gridSize);
-                    rect.setAttribute("y", el.y * gridSize);
-                    rect.setAttribute("width", el.w * gridSize);
-                    rect.setAttribute("height", el.h * gridSize);
-                    
-                    if (el.type === 'yard') {
-                        rect.setAttribute("fill", "#b45309"); rect.setAttribute("fill-opacity", "0.3"); rect.setAttribute("stroke", "#d97706");
-                    } else if (el.type === 'racking') {
-                        rect.setAttribute("fill", "#d97706"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#f59e0b");
-                    } else if (el.type === 'mezzanine') {
-                        rect.setAttribute("fill", "#10b981"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#34d399");
-                    } else {
-                        rect.setAttribute("fill", "#0284c7"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#38bdf8");
-                    }
-                    rect.setAttribute("stroke-width", searchQuery ? "2.5" : "1");
-                    
+                g.setAttribute("data-id", el.id);
+                if (el.type === 'conveyance_line' && el.points && el.points.length >= 2) {
+                    let pathData = "";
+                    el.points.forEach((pt, idx) => {
+                        let px = (pt.x * gridSize) + (gridSize / 2);
+                        let py = (pt.y * gridSize) + (gridSize / 2);
+                        pathData += (idx === 0 ? "M " : "L ") + `${px} ${py} `;
+                    });
+                    let lineColor = getCategoryColor(el.category);
+                    let hitLine = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    hitLine.setAttribute("d", pathData);
+                    hitLine.setAttribute("stroke", "transparent");
+                    hitLine.setAttribute("stroke-width", "16");
+                    hitLine.setAttribute("fill", "none");
+                    hitLine.setAttribute("class", "item-shape");
+                    g.appendChild(hitLine);
+                    let visLine = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    visLine.setAttribute("d", pathData);
+                    visLine.setAttribute("stroke", isSelected ? "#fff" : lineColor);
+                    visLine.setAttribute("stroke-width", isSelected ? "6" : "4");
+                    visLine.setAttribute("fill", "none");
+                    visLine.setAttribute("stroke-linecap", "round");
+                    visLine.setAttribute("stroke-linejoin", "round");
+                    g.appendChild(visLine);
+                    let midPt = el.points[Math.floor(el.points.length / 2)];
+                    let mx = (midPt.x * gridSize) + (gridSize / 2);
+                    let my = (midPt.y * gridSize) + (gridSize / 2);
                     let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    text.setAttribute("x", (el.x * gridSize) + 6);
-                    text.setAttribute("y", (el.y * gridSize) + 16);
+                    text.setAttribute("x", mx);
+                    text.setAttribute("y", my - 8);
+                    text.setAttribute("text-anchor", "middle");
                     text.setAttribute("fill", "#fff");
                     text.setAttribute("font-size", "10px");
                     text.setAttribute("font-weight", "bold");
                     text.style.pointerEvents = "none";
                     text.textContent = el.name;
-                    g.appendChild(rect);
                     g.appendChild(text);
+                } else if (el.type === 'zone') {
+                    let rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    rect.setAttribute("x", el.x * gridSize);
+                    rect.setAttribute("y", el.y * gridSize);
+                    rect.setAttribute("width", (el.w || 2) * gridSize);
+                    rect.setAttribute("height", (el.h || 2) * gridSize);
+                    rect.setAttribute("fill", el.color || "#38bdf8");
+                    rect.setAttribute("fill-opacity", "0.22");
+                    rect.setAttribute("stroke", isSelected ? "#fff" : (el.color || "#38bdf8"));
+                    rect.setAttribute("stroke-width", isSelected ? "2.5" : "1.5");
+                    rect.setAttribute("class", "item-shape");
+                    g.appendChild(rect);
+                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", (el.x + (el.w || 2) / 2) * gridSize);
+                    text.setAttribute("y", (el.y + (el.h || 2) / 2) * gridSize + 4);
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("fill", "#ffffff");
+                    text.setAttribute("font-size", "10px");
+                    text.setAttribute("font-weight", "bold");
+                    text.style.pointerEvents = "none";
+                    text.textContent = el.name;
+                    g.appendChild(text);
+                } else {
+                    let cx = (el.x * gridSize) + (gridSize / 2);
+                    let cy = (el.y * gridSize) + (gridSize / 2);
+                    let pmStatus = getPmAlertStatus(el.pmDue);
+                    if (pmStatus === 'overdue') {
+                        let pulseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        pulseCircle.setAttribute("cx", cx);
+                        pulseCircle.setAttribute("cy", cy);
+                        pulseCircle.setAttribute("class", "pm-overdue-pulse");
+                        g.appendChild(pulseCircle);
+                    } else if (pmStatus === 'due_soon') {
+                        let pulseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        pulseCircle.setAttribute("cx", cx);
+                        pulseCircle.setAttribute("cy", cy);
+                        pulseCircle.setAttribute("class", "pm-due-pulse");
+                        g.appendChild(pulseCircle);
+                    }
+                    if (searchQuery) {
+                        let searchRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        searchRing.setAttribute("cx", cx);
+                        searchRing.setAttribute("cy", cy);
+                        searchRing.setAttribute("r", "13");
+                        searchRing.setAttribute("class", "search-highlight-ring");
+                        g.appendChild(searchRing);
+                    }
+                    let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", cx);
+                    circle.setAttribute("cy", cy);
+                    circle.setAttribute("r", "8");
+                    circle.setAttribute("fill", "#111b27");
+                    circle.setAttribute("stroke", isSelected ? "#fff" : getCategoryColor(el.category));
+                    circle.setAttribute("stroke-width", isSelected ? "3" : "2");
+                    circle.setAttribute("class", "item-shape");
+                    g.appendChild(circle);
+                    let emoji = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    emoji.setAttribute("x", cx);
+                    emoji.setAttribute("y", cy + 4);
+                    emoji.setAttribute("text-anchor", "middle");
+                    emoji.setAttribute("font-size", "10px");
+                    emoji.style.pointerEvents = "none";
+                    emoji.textContent = el.emoji || "⚙️";
+                    g.appendChild(emoji);
+                    let statusCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    statusCircle.setAttribute("cx", cx + 6);
+                    statusCircle.setAttribute("cy", cy - 6);
+                    statusCircle.setAttribute("r", "3.5");
+                    statusCircle.setAttribute("fill", getStatusColor(el.status));
+                    statusCircle.setAttribute("stroke", "#0b131d");
+                    statusCircle.setAttribute("stroke-width", "1");
+                    g.appendChild(statusCircle);
+                    if (el.partsNeeded) {
+                        let partsBadge = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                        partsBadge.setAttribute("x", cx - 8);
+                        partsBadge.setAttribute("y", cy - 6);
+                        partsBadge.setAttribute("font-size", "10px");
+                        partsBadge.style.pointerEvents = "none";
+                        partsBadge.textContent = "📦";
+                        g.appendChild(partsBadge);
+                    }
+                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", cx);
+                    text.setAttribute("y", cy + 18);
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("fill", "#e0e1dd");
+                    text.setAttribute("font-size", "9px");
+                    text.setAttribute("font-weight", "bold");
+                    text.style.pointerEvents = "none";
+                    text.textContent = el.name;
+                    g.appendChild(text);
+                    // HOVER FLOATING POPUP CARD
+                    let popupG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    popupG.setAttribute("class", "asset-popup");
+                    popupG.setAttribute("transform", `translate(${cx + 12}, ${cy - 38})`);
+                    let popupRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    popupRect.setAttribute("x", "0");
+                    popupRect.setAttribute("y", "0");
+                    popupRect.setAttribute("width", "150");
+                    popupRect.setAttribute("height", "44");
+                    popupRect.setAttribute("rx", "4");
+                    popupRect.setAttribute("fill", "#111b27");
+                    popupRect.setAttribute("stroke", "#38bdf8");
+                    popupRect.setAttribute("stroke-width", "1");
+                    popupG.appendChild(popupRect);
+                    let popTitle = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    popTitle.setAttribute("x", "6");
+                    popTitle.setAttribute("y", "14");
+                    popTitle.setAttribute("fill", "#38bdf8");
+                    popTitle.setAttribute("font-size", "10px");
+                    popTitle.setAttribute("font-weight", "bold");
+                    popTitle.textContent = el.name.length > 20 ? el.name.slice(0, 18) + "..." : el.name;
+                    popupG.appendChild(popTitle);
+                    let popStat = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    popStat.setAttribute("x", "6");
+                    popStat.setAttribute("y", "26");
+                    popStat.setAttribute("fill", "#e0e1dd");
+                    popStat.setAttribute("font-size", "9px");
+                    popStat.textContent = `Status: ${el.status || 'operational'}`;
+                    popupG.appendChild(popStat);
+                    let popPm = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    popPm.setAttribute("x", "6");
+                    popPm.setAttribute("y", "38");
+                    popPm.setAttribute("fill", "#94a3b8");
+                    popPm.setAttribute("font-size", "8.5px");
+                    popPm.textContent = el.pmDue ? `PM Due: ${el.pmDue}` : "PM: No date";
+                    popupG.appendChild(popPm);
+                    g.appendChild(popupG);
                 }
+                g.addEventListener("pointerdown", (e) => {
+                    e.stopPropagation();
+                    selectedId = el.id;
+                    itemTapState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
+                    render();
+                });
                 viewport.appendChild(g);
             });
         }
-        function getPinchDistance(p1, p2) {
-            let dx = p1.clientX - p2.clientX;
-            let dy = p1.clientY - p2.clientY;
-            return Math.sqrt(dx * dx + dy * dy);
-        }
-        function getPinchCenter(p1, p2) {
-            return { x: (p1.clientX + p2.clientX) / 2, y: (p1.clientY + p2.clientY) / 2 };
-        }
-        function updateCoordinates(clientX, clientY) {
+        function getGridCoordFromClient(clientX, clientY) {
             let rect = container.getBoundingClientRect();
-            let mouseX = clientX - rect.left;
-            let mouseY = clientY - rect.top;
-            let localX = (mouseX - viewTransform.x) / viewTransform.scale;
-            let localY = (mouseY - viewTransform.y) / viewTransform.scale;
-            let coordDisplay = document.getElementById("coord-display");
-            let exactCol = localX / gridSize;
-            let rowIdx = Math.floor(localY / gridSize);
-            let preciseColNum = (exactCol + 1).toFixed(2);
-            let rowLabel = getRowLabel(rowIdx);
-            coordDisplay.innerHTML = `Grid: <b>Row ${rowLabel}, Col ${preciseColNum}</b>`;
+            let rawX = (clientX - rect.left - viewTransform.x) / viewTransform.scale;
+            let rawY = (clientY - rect.top - viewTransform.y) / viewTransform.scale;
+            let gx = Math.floor(rawX / gridSize);
+            let gy = Math.floor(rawY / gridSize);
+            return { x: gx, y: gy };
         }
-        let initialPinchScale = 1;
-        let initialPinchCenter = { x: 0, y: 0 };
-        let initialTransform = { x: 0, y: 0 };
+        /* POINTER / TOUCH PAN & PINCH ZOOM HANDLERS */
         container.addEventListener("pointerdown", (e) => {
-            activePointers.set(e.pointerId, e);
+            if (e.target.closest("#quick-filter-wrapper")) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            container.setPointerCapture(e.pointerId);
             if (activePointers.size === 1) {
                 isPanning = true;
-                container.classList.add("panning");
+                initialPinchDistance = null;
                 panStart = { x: e.clientX - viewTransform.x, y: e.clientY - viewTransform.y };
+                container.classList.add("panning");
             } else if (activePointers.size === 2) {
                 isPanning = false;
+                itemTapState.pointerId = null;
                 container.classList.remove("panning");
-                let points = Array.from(activePointers.values());
-                initialPinchDistance = getPinchDistance(points[0], points[1]);
-                initialPinchScale = viewTransform.scale;
-                initialPinchCenter = getPinchCenter(points[0], points[1]);
-                initialTransform = { x: viewTransform.x, y: viewTransform.y };
+                const pts = Array.from(activePointers.values());
+                initialPinchDistance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
             }
         });
         container.addEventListener("pointermove", (e) => {
-            if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, e);
-            if (activePointers.size === 1) {
-                updateCoordinates(e.clientX, e.clientY);
-                if (isPanning) {
-                    viewTransform.x = e.clientX - panStart.x;
-                    viewTransform.y = e.clientY - panStart.y;
-                    updateTransformString();
+            if (activePointers.has(e.pointerId)) {
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            }
+            if (itemTapState.pointerId === e.pointerId) {
+                if (Math.hypot(e.clientX - itemTapState.startX, e.clientY - itemTapState.startY) > 6) {
+                    itemTapState.moved = true;
                 }
-            } else if (activePointers.size === 2 && initialPinchDistance) {
-                let points = Array.from(activePointers.values());
-                let currentDistance = getPinchDistance(points[0], points[1]);
-                let currentCenter = getPinchCenter(points[0], points[1]);
-                let scaleFactor = currentDistance / initialPinchDistance;
-                let targetScale = Math.min(Math.max(initialPinchScale * scaleFactor, 0.25), 4.0);
-                let rect = container.getBoundingClientRect();
-                let centerX = initialPinchCenter.x - rect.left;
-                let centerY = initialPinchCenter.y - rect.top;
-                viewTransform.scale = targetScale;
-                viewTransform.x = currentCenter.x - rect.left - (centerX - initialTransform.x) * (targetScale / initialPinchScale);
-                viewTransform.y = currentCenter.y - rect.top - (centerY - initialTransform.y) * (targetScale / initialPinchScale);
-                updateTransformString();
+            }
+            let c = getGridCoordFromClient(e.clientX, e.clientY);
+            let rowLabel = getRowLabel(c.y);
+            document.getElementById("coord-display").innerText = `Col: ${c.x + 1} | Row: ${rowLabel}`;
+            if (activePointers.size === 2 && initialPinchDistance) {
+                const pts = Array.from(activePointers.values());
+                const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                if (newDist > 0) {
+                    const rect = container.getBoundingClientRect();
+                    const midX = ((pts[0].x + pts[1].x) / 2) - rect.left;
+                    const midY = ((pts[0].y + pts[1].y) / 2) - rect.top;
+                    const factor = newDist / initialPinchDistance;
+                    const nextScale = Math.min(Math.max(viewTransform.scale * factor, 0.25), 4);
+                    viewTransform.x = midX - (midX - viewTransform.x) * (nextScale / viewTransform.scale);
+                    viewTransform.y = midY - (midY - viewTransform.y) * (nextScale / viewTransform.scale);
+                    viewTransform.scale = nextScale;
+                    initialPinchDistance = newDist;
+                    scheduleRender();
+                }
+                return;
+            }
+            if (isPanning && activePointers.size === 1) {
+                viewTransform.x = e.clientX - panStart.x;
+                viewTransform.y = e.clientY - panStart.y;
+                scheduleRender();
             }
         });
-        const handlePointerEnd = (e) => {
-            activePointers.delete(e.pointerId);
-            if (activePointers.size < 2) initialPinchDistance = null;
-            if (activePointers.size === 0 && isPanning) {
+        function handlePointerRelease(e) {
+            if (itemTapState.pointerId === e.pointerId && !itemTapState.moved && selectedId !== null) {
+                const tappedEl = elements.find(item => item.id === selectedId);
+                if (tappedEl) {
+                    openModal(tappedEl);
+                }
+            }
+            if (itemTapState.pointerId === e.pointerId) {
+                itemTapState.pointerId = null;
+            }
+            if (activePointers.has(e.pointerId)) {
+                activePointers.delete(e.pointerId);
+            }
+            if (activePointers.size < 2) {
+                initialPinchDistance = null;
+            }
+            if (activePointers.size === 1) {
+                const remaining = Array.from(activePointers.values())[0];
+                isPanning = true;
+                panStart = { x: remaining.x - viewTransform.x, y: remaining.y - viewTransform.y };
+                container.classList.add("panning");
+            } else if (activePointers.size === 0) {
                 isPanning = false;
                 container.classList.remove("panning");
             }
-        };
-        container.addEventListener("pointerup", handlePointerEnd);
-        container.addEventListener("pointercancel", handlePointerEnd);
-        container.addEventListener("pointerleave", handlePointerEnd);
+        }
+        container.addEventListener("pointerup", handlePointerRelease);
+        container.addEventListener("pointercancel", handlePointerRelease);
         container.addEventListener("wheel", (e) => {
             e.preventDefault();
-            let zoomIntensity = 0.1;
-            let oldScale = viewTransform.scale;
-            if (e.deltaY < 0) {
-                viewTransform.scale = Math.min(viewTransform.scale * (1 + zoomIntensity), 4.0);
-            } else {
-                viewTransform.scale = Math.max(viewTransform.scale * (1 - zoomIntensity), 0.25);
-            }
             let rect = container.getBoundingClientRect();
             let mouseX = e.clientX - rect.left;
             let mouseY = e.clientY - rect.top;
-            viewTransform.x = mouseX - (mouseX - viewTransform.x) * (viewTransform.scale / oldScale);
-            viewTransform.y = mouseY - (mouseY - viewTransform.y) * (viewTransform.scale / oldScale);
-            updateTransformString();
+            let zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+            let newScale = Math.min(Math.max(viewTransform.scale * zoomFactor, 0.25), 4);
+            viewTransform.x = mouseX - (mouseX - viewTransform.x) * (newScale / viewTransform.scale);
+            viewTransform.y = mouseY - (mouseY - viewTransform.y) * (newScale / viewTransform.scale);
+            viewTransform.scale = newScale;
+            scheduleRender();
         }, { passive: false });
+        /* VIEWER-ONLY MODAL POPULATION */
         function openModal(el) {
-            selectedId = el.id;
             document.getElementById("modalElementId").value = el.id;
-            document.getElementById("modalTitle").innerText = `Details: ${el.name}`;
+            document.getElementById("modalTitle").innerText = el.type === 'zone' ? `Zone Details: ${el.name}` : `Asset Details: ${el.name}`;
             document.getElementById("modalName").value = el.name;
+            const safetyBox = document.getElementById("modalSafetyCallout");
+            const safetyHtml = buildSafetyCallout(el);
+            if (safetyBox) {
+                safetyBox.style.display = safetyHtml ? "block" : "none";
+                safetyBox.innerHTML = safetyHtml;
+            }
+            const quickCheckBox = document.getElementById("modalNewTechQuickCheck");
+            if (quickCheckBox) {
+                quickCheckBox.style.display = "block";
+                quickCheckBox.innerHTML = buildNewTechQuickCheck(el);
+            }
+            const simBtn = document.getElementById("assetPracticeSimBtn");
             currentModalAssetSimTarget = detectSimulatorForElement(el);
-            const pracBtn = document.getElementById("assetPracticeSimBtn");
-            if (pracBtn) {
+            if (simBtn) {
                 if (currentModalAssetSimTarget) {
-                    pracBtn.style.display = "inline-block";
-                    pracBtn.innerText = currentModalAssetSimTarget.label;
+                    simBtn.style.display = "inline-block";
+                    simBtn.innerText = currentModalAssetSimTarget.label;
                 } else {
-                    pracBtn.style.display = "none";
+                    simBtn.style.display = "none";
                 }
             }
-            const humanGridEl = document.getElementById("modalGridHuman");
-            if (humanGridEl) {
-                const rLbl = getRowLabel(Math.floor(el.y || 0));
-                const cNum = ((el.x || 0) + 1).toFixed(1);
-                humanGridEl.value = `Row ${rLbl}, Col ${cNum} (${(el.layer || 'ground').replace(/_/g, ' ').toUpperCase()})`;
-            }
-            
-            if (el.type === 'asset') {
-                document.getElementById("modalAssetFields").style.display = "flex";
-                document.getElementById("modalDependencyContainer").style.display = "flex";
-                document.getElementById("modalDocLinkContainer").style.display = "block";
-                document.getElementById("modalLotoContainer").style.display = "block";
-                document.getElementById("modalPmContainer").style.display = "flex";
-                document.getElementById("modalPredictiveContainer").style.display = "flex";
-                document.getElementById("modalUtilitiesContainer").style.display = "flex";
-                document.getElementById("modalVendorContainer").style.display = "flex";
-                document.getElementById("modalBomContainer").style.display = "block";
-                document.getElementById("modalTicketsContainer").style.display = "block";
+            document.getElementById("modalAssetFields").style.display = el.type === 'asset' ? "flex" : "none";
+            document.getElementById("modalDependencyContainer").style.display = el.type === 'asset' ? "flex" : "none";
+            document.getElementById("modalDocLinkContainer").style.display = el.type === 'asset' ? "block" : "none";
+            document.getElementById("modalLotoContainer").style.display = el.type === 'asset' ? "block" : "none";
+            document.getElementById("modalPmContainer").style.display = el.type === 'asset' ? "flex" : "none";
+            document.getElementById("modalPredictiveContainer").style.display = el.type === 'asset' ? "flex" : "none";
+            document.getElementById("modalUtilitiesContainer").style.display = el.type === 'asset' ? "flex" : "none";
+            document.getElementById("modalVendorContainer").style.display = el.type === 'asset' ? "flex" : "none";
+            document.getElementById("modalBomContainer").style.display = el.type === 'asset' ? "block" : "none";
+            document.getElementById("modalTicketsContainer").style.display = el.type === 'asset' ? "block" : "none";
+            if (el.type === 'conveyance_line') {
+                document.getElementById("modalCoordContainer").style.display = "none";
+            } else {
                 document.getElementById("modalCoordContainer").style.display = "flex";
+                let rowLabel = getRowLabel(Math.floor(el.y));
+                let colNum = (el.x + 1).toFixed(1);
+                document.getElementById("modalGridHuman").value = `Row ${rowLabel}, Col ${colNum}`;
+                document.getElementById("modalX").value = el.x;
+                document.getElementById("modalY").value = el.y;
+            }
+            if (el.type === 'asset') {
                 document.getElementById("modalCategory").value = el.category || "General";
                 document.getElementById("modalStatus").value = el.status || "operational";
                 const parentEl = resolveParentAsset(el.parentId);
                 const jumpParentBtn = document.getElementById("jumpToParentBtn");
                 if (parentEl) {
-                    document.getElementById("modalParentAsset").value = `${parentEl.name} (ID: ${parentEl.id})`;
+                    document.getElementById("modalParentAsset").value = `${parentEl.name} (Row ${getRowLabel(Math.floor(parentEl.y))}, Col ${(parentEl.x + 1).toFixed(1)})`;
                     if (jumpParentBtn) jumpParentBtn.style.display = "inline-block";
                 } else {
-                    document.getElementById("modalParentAsset").value = el.parentId ? `Parent ID: ${el.parentId}` : "None / Standalone";
+                    document.getElementById("modalParentAsset").value = el.parentId ? `Parent ID: ${el.parentId} (Unlinked)` : "None / Standalone";
                     if (jumpParentBtn) jumpParentBtn.style.display = "none";
                 }
-                document.getElementById("modalPlcNode").value = el.plcNode || "None";
+                document.getElementById("modalPlcNode").value = el.plcNode || "";
                 document.getElementById("modalManualUrl").value = el.manualUrl || "";
-                document.getElementById("modalX").value = el.x;
-                document.getElementById("modalY").value = el.y;
-                document.getElementById("modalLastInspect").value = el.lastInspect || "";
+                document.getElementById("modalLastInspect").value = el.lastInspected || "";
                 document.getElementById("modalPmDue").value = el.pmDue || "";
                 document.getElementById("modalRunHours").value = el.runHours || "";
-                document.getElementById("modalTemp").value = el.temp || "";
+                document.getElementById("modalTemp").value = el.thermalTemp || "";
                 document.getElementById("modalVibration").value = el.vibration || "";
-                document.getElementById("modalLube").value = el.lube || "";
+                document.getElementById("modalLube").value = el.lubeType || "";
                 document.getElementById("modalUtilityDraw").value = el.utilityDraw || "";
                 document.getElementById("modalEstopZone").value = el.estopZone || "";
                 document.getElementById("modalVendorName").value = el.vendorName || "";
                 document.getElementById("modalVendorContact").value = el.vendorContact || "";
-                renderLotoChecklist(el);
-                renderBomTable(el);
-                renderWorkTickets(el);
-            } else {
-                document.getElementById("modalAssetFields").style.display = "none";
-                document.getElementById("modalDependencyContainer").style.display = "none";
-                document.getElementById("modalDocLinkContainer").style.display = "none";
-                document.getElementById("modalLotoContainer").style.display = "none";
-                document.getElementById("modalPmContainer").style.display = "none";
-                document.getElementById("modalPredictiveContainer").style.display = "none";
-                document.getElementById("modalUtilitiesContainer").style.display = "none";
-                document.getElementById("modalVendorContainer").style.display = "none";
-                document.getElementById("modalBomContainer").style.display = "none";
-                document.getElementById("modalTicketsContainer").style.display = "none";
-                document.getElementById("modalCoordContainer").style.display = "flex";
-                document.getElementById("modalX").value = el.x;
-                document.getElementById("modalY").value = el.y;
+                renderLotoChecklist(el.lotoSteps || []);
+                renderBomTable(el.spareParts || []);
+                renderTicketsBox(el.workTickets || []);
             }
-            const safetyBox = document.getElementById("modalSafetyCallout");
-            const quickCheckBox = document.getElementById("modalNewTechQuickCheck");
-            if (safetyBox) {
-                const warnHtml = buildSafetyCallout(el);
-                safetyBox.innerHTML = warnHtml;
-                safetyBox.style.display = warnHtml ? "block" : "none";
-            }
-            if (quickCheckBox) {
-                quickCheckBox.innerHTML = buildNewTechQuickCheck(el);
-                quickCheckBox.style.display = "block";
-            }
-            renderPhotos(el);
-            renderSpreadsheet(el);
+            renderPhotoGallery(el.photos || []);
+            renderSpreadsheetTable(el.customFields || []);
             document.getElementById("modal-overlay").style.display = "flex";
         }
-        window.openManualUrl = function() {
-            let url = document.getElementById("modalManualUrl").value;
-            if (url) window.open(url, '_blank');
-            else showToast("No manual link available for this asset.", "info");
-        };
-        function renderLotoChecklist(el) {
-            let container = document.getElementById("lotoChecklistList");
-            container.innerHTML = "";
-            if (!el.lotoSteps || el.lotoSteps.length === 0) {
-                container.innerHTML = `<span style="color: #64748b; font-style: italic;">No LOTO steps documented.</span>`;
+        function renderLotoChecklist(steps) {
+            let box = document.getElementById("lotoChecklistList");
+            box.innerHTML = "";
+            if (!steps || steps.length === 0) {
+                box.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:10px;">No LOTO checklist steps documented for this asset.</span>`;
                 return;
             }
-            el.lotoSteps.forEach((s) => {
+            steps.forEach((s) => {
                 let div = document.createElement("div");
                 div.className = "loto-step";
-                div.innerHTML = `<input type="checkbox" ${s.done ? 'checked' : ''} disabled>
-                <span style="${s.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'}">${s.step}</span>`;
-                container.appendChild(div);
-            });
-        }
-        function renderBomTable(el) {
-            let tbody = document.getElementById("bomBody");
-            tbody.innerHTML = "";
-            if (!el.spareParts || el.spareParts.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="color: #64748b; font-style: italic;">No spare parts mapped.</td></tr>`;
-                return;
-            }
-            el.spareParts.forEach(part => {
-                let tr = document.createElement("tr");
-                tr.innerHTML = `<td>${part.partName}</td><td>${part.partNum}</td><td>${part.binLoc || 'N/A'}</td>`;
-                tbody.appendChild(tr);
-            });
-        }
-        function renderWorkTickets(el) {
-            let box = document.getElementById("ticketsBox");
-            box.innerHTML = "";
-            if (!el.workTickets || el.workTickets.length === 0) {
-                box.innerHTML = `<span style="color: #64748b; font-style: italic;">No active breakdown tickets.</span>`;
-                return;
-            }
-            el.workTickets.forEach(t => {
-                let div = document.createElement("div");
-                div.className = "note-entry";
-                div.innerHTML = `<span class="note-timestamp">[${t.time}] PRIORITY: ${t.priority}</span> - ${t.desc}`;
+                div.innerHTML = `<span style="color:${s.completed ? '#10b981' : '#f59e0b'}; font-weight:bold;">${s.completed ? '☑' : '☐'}</span>
+                <span style="${s.completed ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'} flex:1;">${s.step}</span>`;
                 box.appendChild(div);
             });
         }
-        window.closeModal = function() {
-            document.getElementById("modal-overlay").style.display = "none";
-            selectedId = null;
-        };
-        function renderPhotos(el) {
-            let gallery = document.getElementById("modalPhotoGallery");
-            gallery.innerHTML = "";
-            if (!el.photos || el.photos.length === 0) {
-                gallery.innerHTML = `<span style="color: #64748b; font-style: italic; font-size: 11px;">No photos uploaded.</span>`;
+        function renderBomTable(parts) {
+            let tbody = document.getElementById("bomBody");
+            tbody.innerHTML = "";
+            if (!parts || parts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#64748b; text-align:center; font-style:italic;">No spare parts mapped to this asset.</td></tr>`;
                 return;
             }
-            el.photos.forEach((photoUrl) => {
+            parts.forEach(p => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `<td>${p.partName || ''}</td><td>${p.partNum || ''}</td><td>${p.binLoc || ''}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        function renderTicketsBox(tickets) {
+            let box = document.getElementById("ticketsBox");
+            box.innerHTML = "";
+            if (!tickets || tickets.length === 0) {
+                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No open breakdown tickets.</span>`;
+                return;
+            }
+            tickets.forEach(t => {
+                let div = document.createElement("div");
+                div.className = "note-entry";
+                div.innerHTML = `<span class="note-timestamp">[${t.time}] ${t.severity.toUpperCase()}:</span> ${t.desc}`;
+                box.appendChild(div);
+            });
+        }
+        window.openManualUrl = function() {
+            let url = document.getElementById("modalManualUrl").value.trim();
+            if (!url) {
+                showToast("No manual URL linked to this asset.", "info");
+                return;
+            }
+            if (!/^https?:\/\//i.test(url)) {
+                showToast("Manual link must start with http:// or https://.", "warn");
+                return;
+            }
+            window.open(url, '_blank', 'noopener,noreferrer');
+        };
+        window.closeModal = function() {
+            document.getElementById("modal-overlay").style.display = "none";
+        };
+        function renderPhotoGallery(photos) {
+            let gallery = document.getElementById("modalPhotoGallery");
+            gallery.innerHTML = "";
+            if (!photos || photos.length === 0) {
+                gallery.innerHTML = `<span style="color:#64748b; font-size:10px; font-style:italic;">No photos attached.</span>`;
+                return;
+            }
+            photos.forEach(photoObj => {
                 let containerDiv = document.createElement("div");
                 containerDiv.className = "photo-thumb-container";
-                containerDiv.title = "Click to enlarge photo";
-                containerDiv.onclick = () => openLightbox(photoUrl, el.name);
                 let img = document.createElement("img");
-                img.src = photoUrl;
+                img.src = photoObj.data;
+                img.alt = photoObj.caption || "Asset photo";
+                img.onclick = function() {
+                    openLightbox(photoObj.data, photoObj.caption || "");
+                };
                 containerDiv.appendChild(img);
                 gallery.appendChild(containerDiv);
             });
         }
-        window.openLightbox = function(url, itemName) {
-            document.getElementById("lightboxImage").src = url;
-            document.getElementById("lightboxCaption").innerText = itemName || "Photo Preview";
+        window.openLightbox = function(imageSrc, captionText) {
+            document.getElementById("lightboxImage").src = imageSrc;
+            document.getElementById("lightboxCaption").innerText = captionText;
             document.getElementById("lightbox-overlay").style.display = "flex";
         };
         window.closeLightbox = function() {
             document.getElementById("lightbox-overlay").style.display = "none";
         };
-        function renderSpreadsheet(el) {
+        function renderSpreadsheetTable(customFields) {
             let tbody = document.getElementById("spreadsheetBody");
             tbody.innerHTML = "";
-            if (!el.spreadsheetData) el.spreadsheetData = [];
-            let rowsData = el.spreadsheetData.rows || el.spreadsheetData;
-            if (rowsData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" style="color: #64748b; font-style: italic;">No custom records.</td></tr>`;
+            if (!customFields || customFields.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; text-align:center; font-style:italic;">No custom spreadsheet fields recorded.</td></tr>`;
                 return;
             }
-            rowsData.forEach((row) => {
+            customFields.forEach(field => {
                 let tr = document.createElement("tr");
-                let tdKey = document.createElement("td");
-                tdKey.innerText = row.key;
-                let tdVal = document.createElement("td");
-                tdVal.innerText = row.value;
-                tr.appendChild(tdKey);
-                tr.appendChild(tdVal);
+                tr.innerHTML = `<td>${field.key || ''}</td><td>${field.value || ''}</td>`;
                 tbody.appendChild(tr);
             });
         }
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
-                closeLightbox();
-                closeModal();
-                closeElectricalTrainingModal();
-                closeEquipmentSimModal();
-                closeAdditionalSimsModal();
-                closeShiftManagerModal();
-                closeScannerModal();
-                closeARModal();
-            }
+        /* INITIALIZATION */
+        window.addEventListener("resize", () => {
+            render();
         });
+        resetMapView();
+        loadFromLocalCache();
         loadFromFirebase();
     </script>
 </body>
