@@ -398,7 +398,6 @@
         <div id="coord-display">Col: -- | Row: --</div>
         <div id="dist-result-display">Click 2 points to measure distance</div>
         <div id="sync-status">Connecting to Firebase...</div>
-
         <!-- SELECTION INSPECTOR, ALIGNMENT, LAYER MOVE & BULK EDIT -->
         <div id="selection-inspector-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -447,7 +446,6 @@
                 </div>
             </div>
         </div>
-
         <!-- BUILDER HISTORY, BACKUP & PRECISION TOGGLES -->
         <div class="builder-box">
             <div style="display: flex; gap: 6px;">
@@ -1155,7 +1153,6 @@
         const MAX_HISTORY = 30;
         let saveDebounceTimer = null;
         let isLocalWriting = false;
-
         const assetTemplates = {
             uis_node: {
                 category: "OPEX UIS Sorter",
@@ -1248,7 +1245,6 @@
                 spreadsheetData: [{ key: "Area", value: "Dock Door" }]
             }
         };
-
         const zoneStyles = {
             uis_cell: { fill: "#db2777", stroke: "#f472b6", opacity: 0.32 },
             atr_cell: { fill: "#7c3aed", stroke: "#a78bfa", opacity: 0.32 },
@@ -1283,6 +1279,122 @@
                 spreadsheetData: [{key: "Sorter Throughput", value: "2,400 UPH"}, {key: "iBOT Fleet Count", value: "22 iBOTs"}]
             }
         ];
+        const roofSeedAssets = [
+            // Top / South-to-North RTU & Fan Rows
+            { id: 9001, name: "RTU_A28", category: "HVAC", status: "operational", emoji: "❄️", x: 1.0, y: 1.5 },
+            { id: 9002, name: "RTU_A27", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 1.5 },
+            { id: 9003, name: "RTU_A26", category: "HVAC", status: "operational", emoji: "❄️", x: 10.0, y: 1.5 },
+            { id: 9004, name: "RTU_C01", category: "HVAC", status: "operational", emoji: "❄️", x: 13.5, y: 0.5 },
+            { id: 9005, name: "EF_A03",  category: "HVAC", status: "operational", emoji: "🌀", x: 15.5, y: 0.5 },
+            { id: 9006, name: "RTU_A25", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 1.5 },
+            { id: 9007, name: "RTU_A24", category: "HVAC", status: "operational", emoji: "❄️", x: 19.0, y: 1.5 },
+            { id: 9008, name: "RTU_A23", category: "HVAC", status: "operational", emoji: "❄️", x: 23.5, y: 1.5 },
+            { id: 9009, name: "RTU_A22", category: "HVAC", status: "operational", emoji: "❄️", x: 27.5, y: 1.5 },
+
+            // HVLS Row 1
+            { id: 9010, name: "HVLS_07", category: "HVAC", status: "operational", emoji: "🌪️", x: 3.5,  y: 1.0 },
+            { id: 9011, name: "HVLS_06", category: "HVAC", status: "operational", emoji: "🌪️", x: 7.5,  y: 1.0 },
+            { id: 9012, name: "HVLS_05", category: "HVAC", status: "operational", emoji: "🌪️", x: 11.5, y: 1.0 },
+            { id: 9013, name: "HVLS_04", category: "HVAC", status: "operational", emoji: "🌪️", x: 16.5, y: 1.0 },
+            { id: 9014, name: "HVLS_03", category: "HVAC", status: "operational", emoji: "🌪️", x: 18.5, y: 1.0 },
+            { id: 9015, name: "HVLS_02", category: "HVAC", status: "operational", emoji: "🌪️", x: 22.0, y: 1.0 },
+            { id: 9016, name: "HVLS_01", category: "HVAC", status: "operational", emoji: "🌪️", x: 25.0, y: 1.0 },
+
+            // West Wall HVLS & RTU_A43
+            { id: 9017, name: "HVLS_08", category: "HVAC", status: "operational", emoji: "🌪️", x: 0.0, y: 2.5 },
+            { id: 9018, name: "RTU_A43", category: "HVAC", status: "operational", emoji: "❄️", x: 1.0, y: 3.0 },
+            { id: 9019, name: "HVLS_09", category: "HVAC", status: "operational", emoji: "🌪️", x: 0.0, y: 4.2 },
+            { id: 9020, name: "HVLS_10", category: "HVAC", status: "operational", emoji: "🌪️", x: 0.0, y: 5.8 },
+
+            // Upper-Mid RTU Row (RTU_A38 .. RTU_A33)
+            { id: 9021, name: "RTU_A38", category: "HVAC", status: "operational", emoji: "❄️", x: 3.5,  y: 2.5 },
+            { id: 9022, name: "RTU_A37", category: "HVAC", status: "operational", emoji: "❄️", x: 7.5,  y: 2.5 },
+            { id: 9023, name: "RTU_A36", category: "HVAC", status: "maintenance", emoji: "❄️", x: 11.0, y: 2.5 },
+            { id: 9024, name: "RTU_A35", category: "HVAC", status: "operational", emoji: "❄️", x: 16.5, y: 2.5 },
+            { id: 9025, name: "RTU_A34", category: "HVAC", status: "operational", emoji: "❄️", x: 20.5, y: 2.5 },
+            { id: 9026, name: "RTU_A33", category: "HVAC", status: "operational", emoji: "❄️", x: 25.0, y: 2.5 },
+
+            // Mid RTU Row (RTU_A21 .. RTU_A15)
+            { id: 9027, name: "RTU_A21", category: "HVAC", status: "operational", emoji: "❄️", x: 1.0,  y: 5.0 },
+            { id: 9028, name: "RTU_A20", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5,  y: 5.0 },
+            { id: 9029, name: "RTU_A19", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 5.0 },
+            { id: 9030, name: "RTU_A18", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 5.0 },
+            { id: 9031, name: "RTU_A17", category: "HVAC", status: "operational", emoji: "❄️", x: 19.0, y: 5.0 },
+            { id: 9032, name: "RTU_A16", category: "HVAC", status: "operational", emoji: "❄️", x: 23.5, y: 5.0 },
+            { id: 9033, name: "RTU_A15", category: "HVAC", status: "operational", emoji: "❄️", x: 27.5, y: 5.0 },
+
+            // Center RTUs & Exhaust Fans (RTU_A13..RTU_A10, RTU_A32..RTU_A31, EF_A04, EF_A05)
+            { id: 9034, name: "RTU_A13", category: "HVAC", status: "operational", emoji: "❄️", x: 4.5,  y: 7.0 },
+            { id: 9035, name: "RTU_A12", category: "HVAC", status: "operational", emoji: "❄️", x: 9.5,  y: 7.0 },
+            { id: 9036, name: "RTU_A11", category: "HVAC", status: "operational", emoji: "❄️", x: 14.0, y: 7.0 },
+            { id: 9037, name: "RTU_A10", category: "HVAC", status: "operational", emoji: "❄️", x: 18.5, y: 7.0 },
+            { id: 9038, name: "RTU_A32", category: "HVAC", status: "operational", emoji: "❄️", x: 20.5, y: 6.2 },
+            { id: 9039, name: "RTU_A31", category: "HVAC", status: "operational", emoji: "❄️", x: 25.0, y: 6.2 },
+            { id: 9040, name: "EF_A04",  category: "HVAC", status: "operational", emoji: "🌀", x: 7.0,  y: 7.8 },
+            { id: 9041, name: "EF_A05",  category: "HVAC", status: "operational", emoji: "🌀", x: 15.5, y: 7.8 },
+
+            // Lower-Mid RTU Row (RTU_A14, RTU_A39..RTU_A42, RTU_A30, RTU_A29, RTU_A09, RTU_A08)
+            { id: 9042, name: "RTU_A14", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5,  y: 8.5 },
+            { id: 9043, name: "RTU_A39", category: "HVAC", status: "operational", emoji: "❄️", x: 4.0,  y: 9.2 },
+            { id: 9044, name: "RTU_A40", category: "HVAC", status: "operational", emoji: "❄️", x: 8.0,  y: 9.2 },
+            { id: 9045, name: "RTU_A41", category: "HVAC", status: "operational", emoji: "❄️", x: 12.0, y: 9.2 },
+            { id: 9046, name: "RTU_A42", category: "HVAC", status: "operational", emoji: "❄️", x: 16.5, y: 9.2 },
+            { id: 9047, name: "RTU_A30", category: "HVAC", status: "operational", emoji: "❄️", x: 20.5, y: 9.2 },
+            { id: 9048, name: "RTU_A29", category: "HVAC", status: "operational", emoji: "❄️", x: 24.5, y: 9.2 },
+            { id: 9049, name: "RTU_A09", category: "HVAC", status: "operational", emoji: "❄️", x: 23.0, y: 8.2 },
+            { id: 9050, name: "RTU_A08", category: "HVAC", status: "operational", emoji: "❄️", x: 27.0, y: 8.2 },
+
+            // Bottom / East / West Edge RTUs & Exhaust Fans
+            { id: 9051, name: "RTU_A07", category: "HVAC", status: "down",        emoji: "❄️", x: 1.5,  y: 11.2 },
+            { id: 9052, name: "EF_02",   category: "HVAC", status: "operational", emoji: "🌀", x: 0.2,  y: 12.5 },
+            { id: 9053, name: "RTU_18",  category: "HVAC", status: "operational", emoji: "❄️", x: 2.0,  y: 12.5 },
+            { id: 9054, name: "RTU_A06", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5,  y: 11.2 },
+            { id: 9055, name: "EF_01",   category: "HVAC", status: "operational", emoji: "🌀", x: 5.8,  y: 12.2 },
+            { id: 9056, name: "RTU_17",  category: "HVAC", status: "operational", emoji: "❄️", x: 7.5,  y: 12.2 },
+            { id: 9057, name: "RTU_A05", category: "HVAC", status: "operational", emoji: "❄️", x: 10.0, y: 11.2 },
+            { id: 9058, name: "RTU_A04", category: "HVAC", status: "operational", emoji: "❄️", x: 14.0, y: 11.2 },
+            { id: 9059, name: "RTU_A03", category: "HVAC", status: "operational", emoji: "❄️", x: 18.5, y: 11.2 },
+            { id: 9060, name: "RTU_A02", category: "HVAC", status: "maintenance", emoji: "❄️", x: 23.0, y: 11.2 },
+            { id: 9061, name: "RTU_A44", category: "HVAC", status: "operational", emoji: "❄️", x: 25.5, y: 11.2 },
+            { id: 9062, name: "RTU_A01", category: "HVAC", status: "operational", emoji: "❄️", x: 28.0, y: 11.2 },
+            { id: 9063, name: "RTU_C03", category: "HVAC", status: "operational", emoji: "❄️", x: 21.5, y: 12.8 },
+            { id: 9064, name: "EF_A02",  category: "HVAC", status: "operational", emoji: "🌀", x: 23.5, y: 12.8 },
+            { id: 9065, name: "RTU_C02", category: "HVAC", status: "down",        emoji: "❄️", x: 29.8, y: 6.5 },
+            { id: 9066, name: "EF_A01",  category: "HVAC", status: "operational", emoji: "🌀", x: 29.8, y: 8.2 }
+        ].map(item => ({
+            id: item.id,
+            layer: "roof",
+            name: item.name,
+            type: "asset",
+            category: item.category,
+            status: item.status,
+            emoji: item.emoji,
+            x: item.x,
+            y: item.y,
+            partsNeeded: false,
+            parentId: "",
+            plcNode: "",
+            manualUrl: "",
+            runHours: "",
+            temp: "",
+            vibration: "",
+            lube: "",
+            utilityDraw: "",
+            estopZone: "",
+            vendorName: "",
+            vendorContact: "",
+            lotoSteps: [],
+            spareParts: [],
+            workTickets: [],
+            lastInspect: "",
+            pmDue: "",
+            photos: [],
+            spreadsheetData: [
+                { key: "Source", value: "Roof Layout Screenshot" },
+                { key: "Unit Type", value: item.name.startsWith("RTU_") ? "Roof Top Unit" : (item.name.startsWith("EF_") ? "Exhaust Fan" : "HVLS Fan") }
+            ]
+        }));
+        elements.push(...roofSeedAssets);
         let shiftLogs = [];
         let safetyLogs = [];
         let tomLogs = [];
@@ -1311,7 +1423,6 @@
         const dynamicLayer = document.getElementById("dynamic-elements-layer");
         const overlayToolsLayer = document.getElementById("overlay-tools-layer");
         const syncStatus = document.getElementById("sync-status");
-
         function triggerHaptic(duration = 20) {
             if (navigator.vibrate) navigator.vibrate(duration);
         }
@@ -1319,7 +1430,6 @@
             triggerHaptic(15);
             document.getElementById("sidebar").classList.toggle("collapsed");
         };
-
         /* ==========================================
            UNDO / REDO, SELECTION INSPECTOR & BULK OPS
            ========================================== */
@@ -1366,7 +1476,6 @@
             const metaEl = document.getElementById("selCoordsMeta");
             const bulkAssetBar = document.getElementById("selBulkAssetBar");
             const layerSelect = document.getElementById("selTargetLayer");
-
             if (list.length === 1) {
                 const el = list[0];
                 titleEl.textContent = `Selected: ${el.name}`;
@@ -1487,7 +1596,6 @@
             render();
             saveToFirebase(true);
         };
-
         window.undoLayout = function() {
             if (undoStack.length === 0) return;
             triggerHaptic(20);
@@ -1531,7 +1639,6 @@
             }
             updateHistoryButtons();
         }
-
         /* ==========================================
            CLONE / DUPLICATE & AUTO-INCREMENT HELPERS
            ========================================== */
@@ -1596,7 +1703,6 @@
             saveToFirebase(true);
             openModal(cloned);
         };
-
         /* ==========================================
            TEMPLATES, PICK COORDS & DETAIL COPY/PASTE
            ========================================== */
@@ -1698,7 +1804,6 @@
                 targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
             }
         };
-
         /* ==========================================
            JSON BACKUP & RESTORE
            ========================================== */
@@ -1773,7 +1878,6 @@
             reader.readAsText(file);
             event.target.value = "";
         };
-
         /* ==========================================
            VIEWPORT ZOOM & RESET
            ========================================== */
@@ -1794,7 +1898,6 @@
             viewTransform = { x: 250, y: 180, scale: 0.9 };
             updateTransformString();
         };
-
         /* ==========================================
            REAL-TIME MULTI-BUILDER FIRESTORE SYNC
            ========================================== */
@@ -1805,6 +1908,16 @@
                         el.points = [{x: el.x1, y: el.y1}, {x: el.x2, y: el.y2}];
                     }
                     return el;
+                });
+                const existingRoofNames = new Set(
+                    elements
+                        .filter(el => (el.layer || "ground") === "roof")
+                        .map(el => (el.name || "").trim().toLowerCase())
+                );
+                roofSeedAssets.forEach(seed => {
+                    if (!existingRoofNames.has(seed.name.toLowerCase())) {
+                        elements.push(cloneData(seed));
+                    }
                 });
             }
             if (data.categories) categories = data.categories;
@@ -1916,7 +2029,6 @@
                 saveDebounceTimer = setTimeout(execSave, 550);
             }
         }
-
         /* ==========================================
            SHIFT LOGS & ACTION ITEMS
            ========================================== */
@@ -2197,7 +2309,6 @@
             `);
             qrWin.document.close();
         };
-
         /* ==========================================
            SEARCH & QUICK-FILTER LOGIC
            ========================================== */
@@ -2233,7 +2344,6 @@
             if (input) input.value = "";
             window.handleSearch("");
         };
-
         window.openARModal = function() {
             triggerHaptic(20);
             document.getElementById("ar-modal-overlay").style.display = "flex";
@@ -2526,7 +2636,6 @@
             document.getElementById("panelTom").classList.toggle("active", tab === 'tom');
             if (tab === 'line' && currentMode === 'draw_line') cancelDrawingLine();
         };
-
         /* ==========================================
            CONVEYANCE LINE DRAWING & ORTHO LOCK
            ========================================== */
@@ -2609,7 +2718,6 @@
             if (banner) banner.style.display = "none";
             render();
         };
-
         /* ==========================================
            FAST SVG LAYERED RENDERING
            ========================================== */
@@ -2846,7 +2954,6 @@
             renderGhostGroundLayer();
             dynamicLayer.innerHTML = "";
             const zonesLocked = document.getElementById("lockZonesToggle")?.checked;
-
             const globalFilterActive = activeQuickFilter !== 'all' || Boolean(searchQuery);
             let visibleElements = elements.filter(el => {
                 if (!matchesSearch(el)) return false;
@@ -2855,9 +2962,7 @@
                 return matchesLayer(el);
             });
             updateFilterBadge(visibleElements.length);
-
             const visibleIdSet = new Set(visibleElements.map(e => String(e.id)));
-
             visibleElements.forEach(el => {
                 if (el.parentId && visibleIdSet.has(String(el.parentId))) {
                     let parent = visibleElements.find(p => String(p.id) === String(el.parentId));
@@ -2878,7 +2983,6 @@
                     }
                 }
             });
-
             if (showHeatmap) {
                 visibleElements.forEach(el => {
                     let ticketCount = (el.workTickets || []).length;
@@ -2896,7 +3000,6 @@
                     }
                 });
             }
-
             visibleElements.forEach(el => {
                 const isSelected = el.id === selectedId || multiSelectedIds.has(el.id);
                 let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -3157,7 +3260,6 @@
             });
             renderOverlays();
         }
-
         /* ==========================================
            COORDINATE HELPERS & POINTER INTERACTIONS
            ========================================== */
@@ -3374,7 +3476,6 @@
                 container.classList.remove("panning");
             }
         });
-
         /* ==========================================
            KEYBOARD SHORTCUTS
            ========================================== */
@@ -3443,7 +3544,6 @@
         window.addEventListener("keyup", (e) => {
             shiftKeyPressed = e.shiftKey;
         });
-
         /* ==========================================
            DRAG VERTICES, RESIZE ZONES, DRAG ELEMENTS
            ========================================== */
@@ -3602,7 +3702,6 @@
             window.addEventListener("touchend", onMouseUp);
             render();
         }
-
         /* ==========================================
            INSPECT / EDIT MODAL FUNCTIONS
            ========================================== */
@@ -4041,7 +4140,6 @@
                 triggerHaptic(30);
             }
         };
-
         /* ==========================================
            BULK / SINGLE ADD ZONES & ASSETS
            ========================================== */
@@ -4136,7 +4234,6 @@
             render();
             saveToFirebase(true);
         };
-
         // Initial Boot
         buildStaticGrid();
         populateCategoryDropdowns();
