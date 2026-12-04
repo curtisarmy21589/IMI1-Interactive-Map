@@ -283,6 +283,19 @@
             flex-direction: column;
             gap: 6px;
         }
+        .aerial-slider-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .aerial-slider-row label {
+            margin: 0;
+            min-width: 112px;
+        }
+        .aerial-slider-row input[type="range"] {
+            flex: 1;
+        }
         #modal-overlay, #lightbox-overlay, #scanner-modal-overlay, #ar-modal-overlay, #shift-manager-modal-overlay, #electrical-training-modal-overlay {
             display: none;
             position: fixed;
@@ -692,17 +705,30 @@
             </label>
         </div>
 
-        <!-- AERIAL / PARKING LOT PHOTO CONTROLS -->
+        <!-- AERIAL / PARKING LOT PHOTO ALIGNMENT CONTROLS -->
         <div class="aerial-box">
             <label for="aerialPhotoUrlInput" style="color:#34d399; font-weight:bold;">🖼️ Site / Parking Lot Photo URL or Path</label>
             <div style="display:flex; gap:4px;">
                 <input type="text" id="aerialPhotoUrlInput" placeholder="./site-aerial.jpg or https://..." onchange="updateAerialPhotoUrl(this.value)" style="flex:1; min-height:30px; padding:4px 8px; font-size:11px;">
                 <button onclick="applyAerialPhotoFromInput()" style="width:auto; min-height:30px; padding:4px 8px; font-size:10px; background:#0284c7; color:#fff; margin:0;">Load</button>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <label for="aerialOpacitySlider" style="margin:0;">Photo Opacity: <span id="aerialOpacityLabel">85%</span></label>
-                <input type="range" id="aerialOpacitySlider" min="10" max="100" value="85" oninput="updateAerialOpacity(this.value)" style="flex:1; max-width:165px;">
+            <div class="aerial-slider-row">
+                <label for="aerialOpacitySlider">Opacity: <span id="aerialOpacityLabel">85%</span></label>
+                <input type="range" id="aerialOpacitySlider" min="10" max="100" value="85" oninput="updateAerialOpacity(this.value)">
             </div>
+            <div class="aerial-slider-row">
+                <label for="aerialScaleSlider">Scale: <span id="aerialScaleLabel">100%</span></label>
+                <input type="range" id="aerialScaleSlider" min="50" max="200" value="100" oninput="updateAerialScale(this.value)">
+            </div>
+            <div class="aerial-slider-row">
+                <label for="aerialOffsetXSlider">Offset X: <span id="aerialOffsetXLabel">0px</span></label>
+                <input type="range" id="aerialOffsetXSlider" min="-600" max="600" value="0" oninput="updateAerialOffset('x', this.value)">
+            </div>
+            <div class="aerial-slider-row">
+                <label for="aerialOffsetYSlider">Offset Y: <span id="aerialOffsetYLabel">0px</span></label>
+                <input type="range" id="aerialOffsetYSlider" min="-500" max="500" value="0" oninput="updateAerialOffset('y', this.value)">
+            </div>
+            <button onclick="resetAerialAlignment()" style="min-height:28px; padding:3px 8px; font-size:10px; background:#1e293b; color:#38bdf8; margin:0;">↺ Reset Photo Alignment</button>
         </div>
 
         <!-- LAYER SELECTION MENU -->
@@ -1396,8 +1422,11 @@
         let showHeatmap = false;
         let showZoneLabels = true;
         let showAerialPhoto = true;
-        let aerialPhotoUrl = localStorage.getItem("imi1_aerial_photo_url") || "";
+        let aerialPhotoUrl = localStorage.getItem("imi1_aerial_photo_url") || "./site-aerial.jpg";
         let aerialPhotoOpacity = Number(localStorage.getItem("imi1_aerial_photo_opacity") || "0.85");
+        let aerialPhotoScale = Number(localStorage.getItem("imi1_aerial_photo_scale") || "1.0");
+        let aerialPhotoOffsetX = Number(localStorage.getItem("imi1_aerial_photo_ox") || "0");
+        let aerialPhotoOffsetY = Number(localStorage.getItem("imi1_aerial_photo_oy") || "0");
         let activeQuickFilter = 'all';
         let html5QrCode = null;
         let arQrCode = null;
@@ -1620,12 +1649,29 @@
 
         function initAerialPhotoControls() {
             const urlInput = document.getElementById("aerialPhotoUrlInput");
-            const slider = document.getElementById("aerialOpacitySlider");
-            const label = document.getElementById("aerialOpacityLabel");
+            const opSlider = document.getElementById("aerialOpacitySlider");
+            const opLabel = document.getElementById("aerialOpacityLabel");
+            const scSlider = document.getElementById("aerialScaleSlider");
+            const scLabel = document.getElementById("aerialScaleLabel");
+            const oxSlider = document.getElementById("aerialOffsetXSlider");
+            const oxLabel = document.getElementById("aerialOffsetXLabel");
+            const oySlider = document.getElementById("aerialOffsetYSlider");
+            const oyLabel = document.getElementById("aerialOffsetYLabel");
+
             if (urlInput) urlInput.value = aerialPhotoUrl;
-            const pct = Math.round(aerialPhotoOpacity * 100);
-            if (slider) slider.value = pct;
-            if (label) label.innerText = `${pct}%`;
+            const opPct = Math.round(aerialPhotoOpacity * 100);
+            if (opSlider) opSlider.value = opPct;
+            if (opLabel) opLabel.innerText = `${opPct}%`;
+
+            const scPct = Math.round(aerialPhotoScale * 100);
+            if (scSlider) scSlider.value = scPct;
+            if (scLabel) scLabel.innerText = `${scPct}%`;
+
+            if (oxSlider) oxSlider.value = aerialPhotoOffsetX;
+            if (oxLabel) oxLabel.innerText = `${aerialPhotoOffsetX}px`;
+
+            if (oySlider) oySlider.value = aerialPhotoOffsetY;
+            if (oyLabel) oyLabel.innerText = `${aerialPhotoOffsetY}px`;
         }
         window.toggleAerialPhoto = function(checked) {
             showAerialPhoto = checked;
@@ -1648,6 +1694,42 @@
             if (label) label.innerText = `${num}%`;
             try { localStorage.setItem("imi1_aerial_photo_opacity", String(aerialPhotoOpacity)); } catch (e) {}
             render();
+        };
+        window.updateAerialScale = function(pctVal) {
+            const num = Math.min(Math.max(Number(pctVal) || 100, 50), 200);
+            aerialPhotoScale = num / 100;
+            const label = document.getElementById("aerialScaleLabel");
+            if (label) label.innerText = `${num}%`;
+            try { localStorage.setItem("imi1_aerial_photo_scale", String(aerialPhotoScale)); } catch (e) {}
+            render();
+        };
+        window.updateAerialOffset = function(axis, val) {
+            const num = Number(val) || 0;
+            if (axis === 'x') {
+                aerialPhotoOffsetX = num;
+                const label = document.getElementById("aerialOffsetXLabel");
+                if (label) label.innerText = `${num}px`;
+                try { localStorage.setItem("imi1_aerial_photo_ox", String(num)); } catch (e) {}
+            } else {
+                aerialPhotoOffsetY = num;
+                const label = document.getElementById("aerialOffsetYLabel");
+                if (label) label.innerText = `${num}px`;
+                try { localStorage.setItem("imi1_aerial_photo_oy", String(num)); } catch (e) {}
+            }
+            render();
+        };
+        window.resetAerialAlignment = function() {
+            aerialPhotoScale = 1.0;
+            aerialPhotoOffsetX = 0;
+            aerialPhotoOffsetY = 0;
+            try {
+                localStorage.setItem("imi1_aerial_photo_scale", "1.0");
+                localStorage.setItem("imi1_aerial_photo_ox", "0");
+                localStorage.setItem("imi1_aerial_photo_oy", "0");
+            } catch (e) {}
+            initAerialPhotoControls();
+            render();
+            showToast("Photo scale and offsets reset.", "info");
         };
 
         window.toggleSidebar = function() {
@@ -2509,7 +2591,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (data.opsActions) opsActions = data.opsActions;
             if (data.safetyActions) safetyActions = data.safetyActions;
             if (data.tomActions) tomActions = data.tomActions;
-            if (data.aerialPhotoUrl && !aerialPhotoUrl) {
+            if (data.aerialPhotoUrl && !localStorage.getItem("imi1_aerial_photo_url")) {
                 aerialPhotoUrl = data.aerialPhotoUrl;
                 const urlInput = document.getElementById("aerialPhotoUrlInput");
                 if (urlInput) urlInput.value = aerialPhotoUrl;
@@ -3456,15 +3538,22 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             let siteBackground = document.createElementNS("http://www.w3.org/2000/svg", "g");
             const hasAerial = showAerialPhoto && aerialPhotoUrl;
             if (hasAerial) {
+                const centerX = siteX + siteW / 2;
+                const centerY = siteY + siteH / 2;
+                const scaledW = siteW * aerialPhotoScale;
+                const scaledH = siteH * aerialPhotoScale;
+                const imgX = centerX - scaledW / 2 + aerialPhotoOffsetX;
+                const imgY = centerY - scaledH / 2 + aerialPhotoOffsetY;
+
                 let aerialImg = document.createElementNS("http://www.w3.org/2000/svg", "image");
                 aerialImg.setAttributeNS("http://www.w3.org/1999/xlink", "href", aerialPhotoUrl);
                 aerialImg.setAttribute("href", aerialPhotoUrl);
-                aerialImg.setAttribute("x", siteX);
-                aerialImg.setAttribute("y", siteY);
-                aerialImg.setAttribute("width", siteW);
-                aerialImg.setAttribute("height", siteH);
+                aerialImg.setAttribute("x", imgX);
+                aerialImg.setAttribute("y", imgY);
+                aerialImg.setAttribute("width", scaledW);
+                aerialImg.setAttribute("height", scaledH);
                 aerialImg.setAttribute("opacity", aerialPhotoOpacity);
-                aerialImg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+                aerialImg.setAttribute("preserveAspectRatio", "xMidYMid meet");
                 aerialImg.style.pointerEvents = "none";
                 siteBackground.appendChild(aerialImg);
             }
@@ -3807,16 +3896,12 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             let mouseY = clientY - rect.top;
             let localX = (mouseX - viewTransform.x) / viewTransform.scale;
             let localY = (mouseY - viewTransform.y) / viewTransform.scale;
-            let coordDisplay = document.getElementById("coord-display");
-            let exactCol = localX / gridSize;
-            let rowIdx = Math.floor(localY / gridSize);
-            let preciseColNum = (exactCol + 1).toFixed(2);
-            let rowLabel = getRowLabel(rowIdx);
-            coordDisplay.innerHTML = `Grid: <b>Row ${rowLabel}, Col ${preciseColNum}</b>`;
+            let c = Math.floor(localX / gridSize);
+            let r = Math.floor(localY / gridSize);
+            let rowLabel = getRowLabel(r);
+            let colNum = c + 1;
+            document.getElementById("coord-display").innerText = `Col: ${colNum} | Row: ${rowLabel}`;
         }
-        let initialPinchScale = 1;
-        let initialPinchCenter = { x: 0, y: 0 };
-        let initialTransform = { x: 0, y: 0 };
         container.addEventListener("pointerdown", (e) => {
             activePointers.set(e.pointerId, e);
             if (activePointers.size === 1) {
@@ -3826,236 +3911,216 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             } else if (activePointers.size === 2) {
                 isPanning = false;
                 container.classList.remove("panning");
-                let points = Array.from(activePointers.values());
-                initialPinchDistance = getPinchDistance(points[0], points[1]);
-                initialPinchScale = viewTransform.scale;
-                initialPinchCenter = getPinchCenter(points[0], points[1]);
-                initialTransform = { x: viewTransform.x, y: viewTransform.y };
+                let pts = Array.from(activePointers.values());
+                initialPinchDistance = getPinchDistance(pts[0], pts[1]);
             }
         });
         container.addEventListener("pointermove", (e) => {
-            if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, e);
-            if (activePointers.size === 1) {
-                updateCoordinates(e.clientX, e.clientY);
-                if (isPanning) {
-                    viewTransform.x = e.clientX - panStart.x;
-                    viewTransform.y = e.clientY - panStart.y;
-                    updateTransformString();
-                }
+            if (activePointers.has(e.pointerId)) {
+                activePointers.set(e.pointerId, e);
+            }
+            if (activePointers.size === 1 && isPanning) {
+                viewTransform.x = e.clientX - panStart.x;
+                viewTransform.y = e.clientY - panStart.y;
+                updateTransformString();
             } else if (activePointers.size === 2 && initialPinchDistance) {
-                let points = Array.from(activePointers.values());
-                let currentDistance = getPinchDistance(points[0], points[1]);
-                let currentCenter = getPinchCenter(points[0], points[1]);
-                let scaleFactor = currentDistance / initialPinchDistance;
-                let targetScale = Math.min(Math.max(initialPinchScale * scaleFactor, 0.25), 4.0);
+                let pts = Array.from(activePointers.values());
+                let currentDist = getPinchDistance(pts[0], pts[1]);
+                let scaleFactor = currentDist / initialPinchDistance;
+                let center = getPinchCenter(pts[0], pts[1]);
                 let rect = container.getBoundingClientRect();
-                let centerX = initialPinchCenter.x - rect.left;
-                let centerY = initialPinchCenter.y - rect.top;
-                viewTransform.scale = targetScale;
-                viewTransform.x = currentCenter.x - rect.left - (centerX - initialTransform.x) * (targetScale / initialPinchScale);
-                viewTransform.y = currentCenter.y - rect.top - (centerY - initialTransform.y) * (targetScale / initialPinchScale);
+                let centerX = center.x - rect.left;
+                let centerY = center.y - rect.top;
+                let newScale = Math.min(Math.max(viewTransform.scale * scaleFactor, 0.3), 3.0);
+                viewTransform.x = centerX - (centerX - viewTransform.x) * (newScale / viewTransform.scale);
+                viewTransform.y = centerY - (centerY - viewTransform.y) * (newScale / viewTransform.scale);
+                viewTransform.scale = newScale;
+                initialPinchDistance = currentDist;
                 updateTransformString();
             }
+            updateCoordinates(e.clientX, e.clientY);
         });
-        const handlePointerEnd = (e) => {
+        container.addEventListener("pointerup", (e) => {
             activePointers.delete(e.pointerId);
-            if (activePointers.size < 2) initialPinchDistance = null;
-            if (activePointers.size === 0 && isPanning) {
+            if (activePointers.size < 2) {
+                initialPinchDistance = null;
+            }
+            if (activePointers.size === 0) {
                 isPanning = false;
                 container.classList.remove("panning");
             }
-        };
-        container.addEventListener("pointerup", handlePointerEnd);
-        container.addEventListener("pointercancel", handlePointerEnd);
-        container.addEventListener("pointerleave", handlePointerEnd);
+        });
+        container.addEventListener("pointercancel", (e) => {
+            activePointers.delete(e.pointerId);
+            if (activePointers.size === 0) {
+                isPanning = false;
+                container.classList.remove("panning");
+            }
+        });
         container.addEventListener("wheel", (e) => {
             e.preventDefault();
-            let zoomIntensity = 0.1;
-            let oldScale = viewTransform.scale;
-            if (e.deltaY < 0) {
-                viewTransform.scale = Math.min(viewTransform.scale * (1 + zoomIntensity), 4.0);
-            } else {
-                viewTransform.scale = Math.max(viewTransform.scale * (1 - zoomIntensity), 0.25);
-            }
             let rect = container.getBoundingClientRect();
             let mouseX = e.clientX - rect.left;
             let mouseY = e.clientY - rect.top;
-            viewTransform.x = mouseX - (mouseX - viewTransform.x) * (viewTransform.scale / oldScale);
-            viewTransform.y = mouseY - (mouseY - viewTransform.y) * (viewTransform.scale / oldScale);
-            updateTransformString();
+            let zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
+            let newScale = Math.min(Math.max(viewTransform.scale * zoomFactor, 0.3), 3.0);
+            viewTransform.x = mouseX - (mouseX - viewTransform.x) * (newScale / viewTransform.scale);
+            viewTransform.y = mouseY - (mouseY - viewTransform.y) * (newScale / viewTransform.scale);
+            viewTransform.scale = newScale;
+            render();
         }, { passive: false });
         function openModal(el) {
             selectedId = el.id;
             document.getElementById("modalElementId").value = el.id;
-            document.getElementById("modalTitle").innerText = `Details: ${el.name}`;
-            document.getElementById("modalName").value = el.name;
-            currentModalAssetSimTarget = detectSimulatorForElement(el);
-            const pracBtn = document.getElementById("assetPracticeSimBtn");
-            if (pracBtn) {
-                if (currentModalAssetSimTarget) {
-                    pracBtn.style.display = "inline-block";
-                    pracBtn.innerText = currentModalAssetSimTarget.label;
-                } else {
-                    pracBtn.style.display = "none";
-                }
-            }
-            const humanGridEl = document.getElementById("modalGridHuman");
-            if (humanGridEl) {
-                const rLbl = getRowLabel(Math.floor(el.y || 0));
-                const cNum = ((el.x || 0) + 1).toFixed(1);
-                humanGridEl.value = `Row ${rLbl}, Col ${cNum} (${(el.layer || 'ground').replace(/_/g, ' ').toUpperCase()})`;
-            }
-            
-            if (el.type === 'asset') {
-                document.getElementById("modalAssetFields").style.display = "flex";
-                document.getElementById("modalCategory").value = el.category || "General";
-                document.getElementById("modalStatus").value = el.status || "operational";
-                document.getElementById("modalDocLinkContainer").style.display = "block";
-                document.getElementById("modalManualUrl").value = el.manualUrl || "";
-                document.getElementById("modalCoordContainer").style.display = "flex";
-                document.getElementById("modalX").value = el.x;
-                document.getElementById("modalY").value = el.y;
-                document.getElementById("modalPmContainer").style.display = "flex";
-                document.getElementById("modalLastInspect").value = el.lastInspect || "";
-                document.getElementById("modalPmDue").value = el.pmDue || "";
-                document.getElementById("modalRunHours").value = el.runHours || "";
-                document.getElementById("modalPredictiveContainer").style.display = "flex";
-                document.getElementById("modalTemp").value = el.temp || "";
-                document.getElementById("modalVibration").value = el.vibration || "";
-                document.getElementById("modalLube").value = el.lube || "";
-                document.getElementById("modalUtilitiesContainer").style.display = "flex";
-                document.getElementById("modalUtilityDraw").value = el.utilityDraw || "";
-                document.getElementById("modalEstopZone").value = el.estopZone || "";
-                document.getElementById("modalVendorContainer").style.display = "flex";
-                document.getElementById("modalVendorName").value = el.vendorName || "";
-                document.getElementById("modalVendorContact").value = el.vendorContact || "";
-                document.getElementById("modalBomContainer").style.display = "block";
-                document.getElementById("modalTicketsContainer").style.display = "block";
-                renderLotoChecklist(el.lotoSteps || []);
-                renderBomTable(el.spareParts || []);
-                renderTicketsBox(el.workTickets || []);
-            } else {
-                document.getElementById("modalAssetFields").style.display = "none";
-                document.getElementById("modalDocLinkContainer").style.display = "none";
-                document.getElementById("modalCoordContainer").style.display = "none";
-                document.getElementById("modalPmContainer").style.display = "none";
-                document.getElementById("modalPredictiveContainer").style.display = "none";
-                document.getElementById("modalUtilitiesContainer").style.display = "none";
-                document.getElementById("modalVendorContainer").style.display = "none";
-                document.getElementById("modalBomContainer").style.display = "none";
-                document.getElementById("modalTicketsContainer").style.display = "none";
-                renderLotoChecklist([]);
-            }
-            const safetyBox = document.getElementById("modalSafetyCallout");
-            if (safetyBox) {
-                const sHtml = buildSafetyCallout(el);
-                safetyBox.innerHTML = sHtml;
-                safetyBox.style.display = sHtml ? "block" : "none";
+            document.getElementById("modalTitle").innerText = `${el.name}`;
+            const safetyBanner = document.getElementById("modalSafetyCallout");
+            const safetyText = buildSafetyCallout(el);
+            if (safetyBanner) {
+                safetyBanner.innerHTML = safetyText;
+                safetyBanner.style.display = safetyText ? "block" : "none";
             }
             const quickCheckBox = document.getElementById("modalNewTechQuickCheck");
             if (quickCheckBox) {
                 quickCheckBox.innerHTML = buildNewTechQuickCheck(el);
                 quickCheckBox.style.display = "block";
             }
-            const depContainer = document.getElementById("modalDependencyContainer");
-            const parentInput = document.getElementById("modalParentAsset");
-            const plcInput = document.getElementById("modalPlcNode");
-            const jumpParentBtn = document.getElementById("jumpToParentBtn");
-            if (depContainer && parentInput && plcInput) {
-                if (el.type === 'asset') {
-                    depContainer.style.display = "flex";
-                    const parentEl = resolveParentAsset(el.parentId);
-                    parentInput.value = parentEl ? `${parentEl.name} (ID: ${parentEl.id})` : (el.parentId ? `ID ${el.parentId} (Not Found)` : "None / Standalone");
-                    if (jumpParentBtn) jumpParentBtn.style.display = parentEl ? "inline-block" : "none";
-                    plcInput.value = el.plcNode || "Not specified";
+            currentModalAssetSimTarget = detectSimulatorForElement(el);
+            const simBtn = document.getElementById("assetPracticeSimBtn");
+            if (simBtn) {
+                if (currentModalAssetSimTarget) {
+                    simBtn.style.display = "inline-block";
+                    simBtn.innerText = currentModalAssetSimTarget.label;
                 } else {
-                    depContainer.style.display = "none";
+                    simBtn.style.display = "none";
                 }
             }
+            document.getElementById("modalName").value = el.name;
+            let rowLabel = getRowLabel(Math.floor(el.y));
+            let colNum = (el.x + 1).toFixed(1);
+            document.getElementById("modalGridHuman").value = `Row ${rowLabel}, Col ${colNum}`;
+            document.getElementById("modalX").value = el.x;
+            document.getElementById("modalY").value = el.y;
+            let isAsset = (el.type === 'asset');
+            document.getElementById("modalAssetFields").style.display = isAsset ? "flex" : "none";
+            document.getElementById("modalDependencyContainer").style.display = isAsset ? "flex" : "none";
+            document.getElementById("modalDocLinkContainer").style.display = isAsset ? "block" : "none";
+            document.getElementById("modalLotoContainer").style.display = isAsset ? "block" : "none";
+            document.getElementById("modalPmContainer").style.display = isAsset ? "flex" : "none";
+            document.getElementById("modalPredictiveContainer").style.display = isAsset ? "flex" : "none";
+            document.getElementById("modalUtilitiesContainer").style.display = isAsset ? "flex" : "none";
+            document.getElementById("modalVendorContainer").style.display = isAsset ? "flex" : "none";
+            document.getElementById("modalBomContainer").style.display = isAsset ? "block" : "none";
+            document.getElementById("modalTicketsContainer").style.display = isAsset ? "block" : "none";
+            if (isAsset) {
+                document.getElementById("modalCategory").value = el.category || "General";
+                document.getElementById("modalStatus").value = el.status || "operational";
+                const parentInput = document.getElementById("modalParentAsset");
+                const jumpParentBtn = document.getElementById("jumpToParentBtn");
+                if (el.parentId) {
+                    const pEl = resolveParentAsset(el.parentId);
+                    parentInput.value = pEl ? `${pEl.name} (ID: ${pEl.id})` : `Parent ID: ${el.parentId}`;
+                    if (jumpParentBtn) jumpParentBtn.style.display = pEl ? "inline-block" : "none";
+                } else {
+                    parentInput.value = "None / Standalone";
+                    if (jumpParentBtn) jumpParentBtn.style.display = "none";
+                }
+                document.getElementById("modalPlcNode").value = el.plcNode || "";
+                document.getElementById("modalManualUrl").value = el.manualUrl || "";
+                document.getElementById("modalLastInspect").value = el.lastInspect || "";
+                document.getElementById("modalPmDue").value = el.pmDue || "";
+                document.getElementById("modalRunHours").value = el.runHours || "";
+                document.getElementById("modalTemp").value = el.temp || "";
+                document.getElementById("modalVibration").value = el.vibration || "";
+                document.getElementById("modalLube").value = el.lube || "";
+                document.getElementById("modalUtilityDraw").value = el.utilityDraw || "";
+                document.getElementById("modalEstopZone").value = el.estopZone || "";
+                document.getElementById("modalVendorName").value = el.vendorName || "";
+                document.getElementById("modalVendorContact").value = el.vendorContact || "";
+                renderLotoList(el.lotoSteps || []);
+                renderBomTable(el.spareParts || []);
+                renderTicketsBox(el.workTickets || []);
+            }
             renderPhotoGallery(el.photos || []);
-            renderSpreadsheet(el.details || []);
+            renderSpreadsheetTable(el.spreadsheetData || []);
             document.getElementById("modal-overlay").style.display = "flex";
         }
         window.openManualUrl = function() {
             let url = document.getElementById("modalManualUrl").value.trim();
             if (!url) {
-                showToast("No manual URL linked to this item.", "warn");
+                showToast("No manual URL or wiring schematic is linked for this asset.", "warn");
                 return;
             }
-            window.open(url.startsWith("http") ? url : "https://" + url, "_blank");
+            window.open(url, "_blank");
         };
-        function renderLotoChecklist(steps) {
-            let list = document.getElementById("lotoChecklistList");
-            if (!list) return;
-            list.innerHTML = "";
-            if (!steps || steps.length === 0) {
-                list.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:10px;">No specific LOTO sequence mapped.</span>`;
+        function renderLotoList(lotoArray) {
+            let box = document.getElementById("lotoChecklistList");
+            box.innerHTML = "";
+            if (!lotoArray || lotoArray.length === 0) {
+                box.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:10px;">No specific LOTO steps documented for this asset.</span>`;
                 return;
             }
-            steps.forEach(s => {
+            lotoArray.forEach(item => {
                 let div = document.createElement("div");
                 div.className = "loto-step";
-                div.innerHTML = `<span style="color:#10b981; font-weight:bold;">[${s.done ? '✓' : ' '}]</span> <span style="${s.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'} flex:1;">${s.step}</span>`;
-                list.appendChild(div);
-            });
-        }
-        function renderBomTable(parts) {
-            let tbody = document.getElementById("bomBody");
-            if (!tbody) return;
-            tbody.innerHTML = "";
-            if (!parts || parts.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="color:#64748b; font-style:italic; text-align:center;">No spare parts mapped</td></tr>`;
-                return;
-            }
-            parts.forEach(p => {
-                let tr = document.createElement("tr");
-                tr.innerHTML = `<td>${p.partName || ''}</td><td>${p.partNum || ''}</td><td>${p.binLoc || ''}</td>`;
-                tbody.appendChild(tr);
-            });
-        }
-        function renderTicketsBox(tickets) {
-            let box = document.getElementById("ticketsBox");
-            if (!box) return;
-            box.innerHTML = "";
-            if (!tickets || tickets.length === 0) {
-                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No open breakdown tickets.</span>`;
-                return;
-            }
-            tickets.forEach(t => {
-                let div = document.createElement("div");
-                div.className = "note-entry";
-                div.innerHTML = `<span class="note-timestamp">[${t.time}] ${t.priority}:</span> ${t.desc}`;
+                div.innerHTML = `<span>${item.step}</span>`;
                 box.appendChild(div);
             });
         }
-        function renderPhotoGallery(photos) {
-            let gallery = document.getElementById("modalPhotoGallery");
-            gallery.innerHTML = "";
-            if (!photos || photos.length === 0) {
-                gallery.innerHTML = `<span style="color:#64748b; font-size:10px; font-style:italic;">No photos attached to this location.</span>`;
+        function renderBomTable(bomArray) {
+            let tbody = document.getElementById("bomBody");
+            tbody.innerHTML = "";
+            if (!bomArray || bomArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b; font-style:italic;">No spare parts mapped to bins.</td></tr>`;
                 return;
             }
-            photos.forEach(photo => {
+            bomArray.forEach(part => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `<td>${part.partName}</td><td>${part.partNum}</td><td>${part.binLoc}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        function renderTicketsBox(ticketsArray) {
+            let box = document.getElementById("ticketsBox");
+            box.innerHTML = "";
+            if (!ticketsArray || ticketsArray.length === 0) {
+                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No open breakdown tickets.</span>`;
+                return;
+            }
+            ticketsArray.forEach(t => {
+                let div = document.createElement("div");
+                div.className = "note-entry";
+                div.innerHTML = `<span class="note-timestamp">[${t.time}] ${t.ticket}:</span> ${t.desc}`;
+                box.appendChild(div);
+            });
+        }
+        function renderPhotoGallery(photosArray) {
+            let gallery = document.getElementById("modalPhotoGallery");
+            gallery.innerHTML = "";
+            if (!photosArray || photosArray.length === 0) {
+                gallery.innerHTML = `<span style="color:#64748b; font-size:11px; font-style:italic;">No location photos attached.</span>`;
+                return;
+            }
+            photosArray.forEach((photoObj, idx) => {
                 let containerDiv = document.createElement("div");
                 containerDiv.className = "photo-thumb-container";
                 let img = document.createElement("img");
-                img.src = photo.data;
-                img.title = photo.name;
-                img.onclick = () => openLightbox(photo.data, photo.name);
+                img.src = photoObj.dataUrl;
+                img.alt = photoObj.caption || `Photo ${idx + 1}`;
+                img.onclick = () => openLightbox(photoObj.dataUrl, photoObj.caption || `Photo ${idx + 1}`);
                 containerDiv.appendChild(img);
                 gallery.appendChild(containerDiv);
             });
         }
-        function renderSpreadsheet(details) {
+        function renderSpreadsheetTable(dataArray) {
             let tbody = document.getElementById("spreadsheetBody");
             tbody.innerHTML = "";
-            if (!details || details.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; font-style:italic; text-align:center;">No custom spreadsheet records</td></tr>`;
+            if (!dataArray || dataArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; color:#64748b; font-style:italic;">No custom spreadsheet records.</td></tr>`;
                 return;
             }
-            details.forEach(row => {
+            dataArray.forEach(row => {
                 let tr = document.createElement("tr");
-                tr.innerHTML = `<td>${row.param || ''}</td><td>${row.val || ''}</td>`;
+                tr.innerHTML = `<td>${row.key}</td><td>${row.value}</td>`;
                 tbody.appendChild(tr);
             });
         }
@@ -4073,14 +4138,18 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
         };
         window.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
-                closeModal();
                 closeLightbox();
+                closeModal();
+                closeScannerModal();
+                closeARModal();
+                closeShiftManagerModal();
                 closeElectricalTrainingModal();
                 closeEquipmentSimModal();
                 closeAdditionalSimsModal();
-                closeShiftManagerModal();
-                closeARModal();
-                closeScannerModal();
+            } else if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+                e.preventDefault();
+                const searchInput = document.getElementById("assetSearchInput");
+                if (searchInput) searchInput.focus();
             }
         });
         initAerialPhotoControls();
