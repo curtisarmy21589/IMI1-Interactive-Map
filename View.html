@@ -120,6 +120,12 @@
             font-size: 12px;
             min-height: 36px;
         }
+        input[type="range"] {
+            padding: 2px 0;
+            min-height: auto;
+            border: none;
+            background: transparent;
+        }
         textarea { resize: vertical; height: 50px; font-family: sans-serif; }
         button {
             background: #1e293b;
@@ -244,7 +250,7 @@
         }
         .item-group:hover .asset-popup { opacity: 1; }
         .grid-line { stroke: #132235; stroke-width: 1; pointer-events: none; }
-        .coord-label { fill: #64748b; font-size: 9px; font-family: monospace; pointer-events: none; }
+        .coord-label { fill: #94a3b8; font-size: 9px; font-family: monospace; pointer-events: none; }
         #coord-display {
             background: #070d14; border: 1px solid #1e293b; padding: 6px; border-radius: 4px; font-family: monospace; color: #38bdf8; font-size: 12px; text-align: center;
         }
@@ -267,6 +273,15 @@
             align-items: center;
             gap: 3px;
             color: #cbd5e1;
+        }
+        .aerial-box {
+            background: #070d14;
+            border: 1px solid #1f2d3d;
+            border-radius: 6px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
         #modal-overlay, #lightbox-overlay, #scanner-modal-overlay, #ar-modal-overlay, #shift-manager-modal-overlay, #electrical-training-modal-overlay {
             display: none;
@@ -333,26 +348,6 @@
         .action-item-row { display: flex; align-items: center; gap: 6px; font-size: 11px; border-bottom: 1px solid #1f2d3d; padding: 2px 0; }
         .danger { background: #7f1d1d; border-color: #ef4444; color: white; }
         .danger:hover { background: #ef4444; }
-        /* AERIAL UNDERLAY SETTINGS BOX */
-        .aerial-box {
-            background: #070d14;
-            border: 1px solid #1e293b;
-            border-radius: 6px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .aerial-grid-inputs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px;
-        }
-        .aerial-grid-inputs input {
-            min-height: 26px;
-            padding: 3px 6px;
-            font-size: 11px;
-        }
         /* ELECTRICAL SIMULATOR STYLES */
         .test-point-btn {
             background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; padding: 4px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; text-align: left; transition: all 0.2s;
@@ -684,6 +679,10 @@
         <!-- MAP OVERLAY TOGGLES -->
         <div style="display:flex; flex-direction:column; gap:4px;">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="aerialPhotoToggle" checked onchange="toggleAerialPhoto(this.checked)" style="width:auto; margin:0; min-height:auto;">
+                <span style="color:#34d399; font-weight:bold;">🛰️ Show Aerial / Parking Lot Background</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
                 <input type="checkbox" id="heatmapToggle" onchange="toggleHeatmap(this.checked)" style="width:auto; margin:0; min-height:auto;">
                 <span style="color:#f59e0b; font-weight:bold;">🔥 Show Downtime & Breakdown Heatmap</span>
             </label>
@@ -691,47 +690,21 @@
                 <input type="checkbox" id="zoneLabelsToggle" checked onchange="toggleZoneLabels(this.checked)" style="width:auto; margin:0; min-height:auto;">
                 <span style="color:#38bdf8; font-weight:bold;">🧭 Show Building Zone Orientation Labels</span>
             </label>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                <input type="checkbox" id="aerialBgToggle" checked onchange="toggleAerialBg(this.checked)" style="width:auto; margin:0; min-height:auto;">
-                <span style="color:#34d399; font-weight:bold;">🛰️ Show Aerial Building & Lots</span>
-            </label>
         </div>
-        <!-- AERIAL SATELLITE UNDERLAY CONTROLS -->
-        <div id="aerialControlsBox" class="aerial-box">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:10px; color:#34d399; font-weight:bold;">🛰️ Aerial Photo Alignment & Opacity</span>
-                <button onclick="resetAerialCalibration()" style="width:auto; min-height:auto; padding:2px 6px; font-size:9px; background:#1e293b; color:#94a3b8; margin:0;">Reset</button>
+
+        <!-- AERIAL / PARKING LOT PHOTO CONTROLS -->
+        <div class="aerial-box">
+            <label for="aerialPhotoUrlInput" style="color:#34d399; font-weight:bold;">🖼️ Site / Parking Lot Photo URL or Path</label>
+            <div style="display:flex; gap:4px;">
+                <input type="text" id="aerialPhotoUrlInput" placeholder="./site-aerial.jpg or https://..." onchange="updateAerialPhotoUrl(this.value)" style="flex:1; min-height:30px; padding:4px 8px; font-size:11px;">
+                <button onclick="applyAerialPhotoFromInput()" style="width:auto; min-height:30px; padding:4px 8px; font-size:10px; background:#0284c7; color:#fff; margin:0;">Load</button>
             </div>
-            <div>
-                <label>Aerial Image File / URL (put in repo as aerial-site.jpg)</label>
-                <input type="text" id="aerialUrlInput" value="./aerial-site.jpg" oninput="updateAerialSettings()" style="min-height:26px; padding:3px 6px; font-size:11px;">
-            </div>
-            <div>
-                <div style="display:flex; justify-content:space-between;">
-                    <label>Photo Opacity</label>
-                    <span id="aerialOpacityVal" style="font-size:10px; color:#38bdf8; font-family:monospace;">50%</span>
-                </div>
-                <input type="range" id="aerialOpacityInput" min="0.1" max="1" step="0.05" value="0.5" oninput="updateAerialSettings()" style="padding:0; min-height:20px; border:none;">
-            </div>
-            <div class="aerial-grid-inputs">
-                <div>
-                    <label>Left Col (X)</label>
-                    <input type="number" id="aerialXInput" step="0.25" value="-6.0" oninput="updateAerialSettings()">
-                </div>
-                <div>
-                    <label>Top Row (Y)</label>
-                    <input type="number" id="aerialYInput" step="0.25" value="-5.5" oninput="updateAerialSettings()">
-                </div>
-                <div>
-                    <label>Width (Cols)</label>
-                    <input type="number" id="aerialWInput" step="0.5" value="40.0" oninput="updateAerialSettings()">
-                </div>
-                <div>
-                    <label>Height (Rows)</label>
-                    <input type="number" id="aerialHInput" step="0.5" value="23.5" oninput="updateAerialSettings()">
-                </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <label for="aerialOpacitySlider" style="margin:0;">Photo Opacity: <span id="aerialOpacityLabel">85%</span></label>
+                <input type="range" id="aerialOpacitySlider" min="10" max="100" value="85" oninput="updateAerialOpacity(this.value)" style="flex:1; max-width:165px;">
             </div>
         </div>
+
         <!-- LAYER SELECTION MENU -->
         <div>
             <label>Active View Layer</label>
@@ -966,7 +939,7 @@
                 <strong id="tourStepTitle" style="color:#38bdf8; font-size:12px; flex:1;">Locate Main Water Shutoffs</strong>
                 <button onclick="stopGuidedFloorTour()" style="width:auto; min-height:auto; padding:2px 8px; font-size:10px; background:#334155; color:#e2e8f0; margin:0;">✕ End Tour</button>
             </div>
-            <div id="tourStepDesc" style="color:#e0e1dd; font-size:11px; line-height:1.4; margin-bottom:6px;"></div>
+            <div id="tourStepDesc" style="color:#e2e8f0; font-size:11px; line-height:1.4; margin-bottom:6px;"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <span id="tourStepCountInfo" style="color:#94a3b8; font-size:10px;"></span>
                 <div style="display:flex; gap:6px;">
@@ -1422,24 +1395,10 @@
         let searchMatchIndex = 0;
         let showHeatmap = false;
         let showZoneLabels = true;
+        let showAerialPhoto = true;
+        let aerialPhotoUrl = localStorage.getItem("imi1_aerial_photo_url") || "";
+        let aerialPhotoOpacity = Number(localStorage.getItem("imi1_aerial_photo_opacity") || "0.85");
         let activeQuickFilter = 'all';
-
-        // Aerial Satellite Underlay State (calibrated to match the 30x13 building footprint + front/back lots)
-        const defaultAerialConfig = {
-            enabled: true,
-            url: "./aerial-site.jpg",
-            opacity: 0.5,
-            x: -6.0,
-            y: -5.5,
-            w: 40.0,
-            h: 23.5
-        };
-        let aerialConfig = Object.assign(
-            {},
-            defaultAerialConfig,
-            JSON.parse(localStorage.getItem("imi1_aerial_config") || "{}")
-        );
-
         let html5QrCode = null;
         let arQrCode = null;
         let categories = [
@@ -1454,138 +1413,7 @@
             { name: "LOTO Isolation", color: "#a855f7" },
             { name: "General", color: "#94a3b8" }
         ];
-
-        // Roof-layer-only assets parsed from the roof layout screenshot
-        const roofLayerAssets = [
-            // Top / North-West & North-Center RTUs & Exhaust Fans
-            { id: 9001, name: "RTU_C01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 11.5, y: 0.4 },
-            { id: 9002, name: "EF_A03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 14.5, y: 0.4 },
-
-            // HVLS Fans (Top Row)
-            { id: 9003, name: "HVLS_07", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 3.5, y: 1.3 },
-            { id: 9004, name: "HVLS_06", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 6.5, y: 1.3 },
-            { id: 9005, name: "HVLS_05", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 9.5, y: 1.3 },
-            { id: 9006, name: "HVLS_04", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 15.5, y: 1.3 },
-            { id: 9007, name: "HVLS_03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 18.0, y: 1.3 },
-            { id: 9008, name: "HVLS_02", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "🌬️", x: 21.5, y: 1.3 },
-            { id: 9009, name: "HVLS_01", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "🌬️", x: 24.5, y: 1.3 },
-
-            // Upper RTU Bank (RTU_A28 down to RTU_A22)
-            { id: 9010, name: "RTU_A28", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 2.0 },
-            { id: 9011, name: "RTU_A27", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 2.0 },
-            { id: 9012, name: "RTU_A26", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 2.0 },
-            { id: 9013, name: "RTU_A25", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 2.0 },
-            { id: 9014, name: "RTU_A24", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 2.0 },
-            { id: 9015, name: "RTU_A23", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 23.5, y: 2.0 },
-            { id: 9016, name: "RTU_A22", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 27.0, y: 2.0 },
-
-            // Left Edge HVLS Fans & Zone Sensors
-            { id: 9017, name: "HVLS_08", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 0.4, y: 2.7 },
-            { id: 9018, name: "ZN_0101", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 3.1, y: 2.8 },
-            { id: 9019, name: "RTU_A38", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 4.5, y: 2.8 },
-            { id: 9020, name: "ZN_0102", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 7.4, y: 2.8 },
-            { id: 9021, name: "RTU_A37", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 8.5, y: 2.8 },
-            { id: 9022, name: "ZN_0103", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 11.4, y: 2.8 },
-            { id: 9023, name: "RTU_A36", type: "asset", layer: "roof", category: "HVAC", status: "maintenance", emoji: "❄️", x: 12.6, y: 2.8 },
-            { id: 9024, name: "ZN_0104", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 15.2, y: 2.8 },
-            { id: 9025, name: "RTU_A35", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 17.2, y: 2.8 },
-            { id: 9026, name: "ZN_0105", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 19.6, y: 2.8 },
-            { id: 9027, name: "RTU_A34", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.0, y: 2.8 },
-            { id: 9028, name: "ZN_0106", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 23.4, y: 2.8 },
-            { id: 9029, name: "RTU_A33", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 24.8, y: 2.8 },
-            { id: 9030, name: "ZN_0107", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 27.1, y: 2.8 },
-
-            // RTU_A43 & HVLS_09
-            { id: 9031, name: "RTU_A43", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 3.8 },
-            { id: 9032, name: "HVLS_09", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 0.4, y: 4.5 },
-
-            // Mid-Upper RTU Bank (RTU_A21 to RTU_A15)
-            { id: 9033, name: "RTU_A21", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 5.0 },
-            { id: 9034, name: "RTU_A20", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 5.0 },
-            { id: 9035, name: "RTU_A19", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 5.0 },
-            { id: 9036, name: "RTU_A18", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 5.0 },
-            { id: 9037, name: "RTU_A17", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 5.0 },
-            { id: 9038, name: "RTU_A16", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 23.5, y: 5.0 },
-            { id: 9039, name: "RTU_A15", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 27.0, y: 5.0 },
-
-            // HVLS_10 & Mid Zone Sensors / RTUs
-            { id: 9040, name: "HVLS_10", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌬️", x: 0.4, y: 6.0 },
-            { id: 9041, name: "ZN_0108", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 3.1, y: 6.2 },
-            { id: 9042, name: "ZN_0109", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 7.4, y: 6.2 },
-            { id: 9043, name: "ZN_0110", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 11.4, y: 6.2 },
-            { id: 9044, name: "ZN_0111", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 15.2, y: 6.2 },
-            { id: 9045, name: "ZN_0112", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 19.6, y: 6.2 },
-            { id: 9046, name: "RTU_A32", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.0, y: 6.2 },
-            { id: 9047, name: "ZN_0113", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 23.4, y: 6.2 },
-            { id: 9048, name: "RTU_A31", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 24.8, y: 6.2 },
-            { id: 9049, name: "ZN_0114", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 27.1, y: 6.2 },
-
-            // RTU_A13, RTU_A12, RTU_A11, RTU_A10
-            { id: 9050, name: "RTU_A13", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 7.0 },
-            { id: 9051, name: "RTU_A12", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 7.0 },
-            { id: 9052, name: "RTU_A11", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 7.0 },
-            { id: 9053, name: "RTU_A10", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 7.0 },
-
-            // Exhaust Fans EF_A04 & EF_A05 + Right-Side RTU_C02 & EF_A01
-            { id: 9054, name: "EF_A04", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 7.5, y: 7.8 },
-            { id: 9055, name: "EF_A05", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 15.8, y: 7.8 },
-            { id: 9056, name: "RTU_C02", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "❄️", x: 28.8, y: 7.1 },
-            { id: 9057, name: "EF_A01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 28.9, y: 8.1 },
-
-            // RTU_A14, RTU_A09, RTU_A08
-            { id: 9058, name: "RTU_A14", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.5, y: 8.0 },
-            { id: 9059, name: "RTU_A09", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.5, y: 8.0 },
-            { id: 9060, name: "RTU_A08", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 26.5, y: 8.0 },
-
-            // RTU_A39, RTU_A40, RTU_A41, RTU_A42, RTU_A30, RTU_A29
-            { id: 9061, name: "RTU_A39", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 3.5, y: 8.9 },
-            { id: 9062, name: "RTU_A40", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 7.5, y: 8.9 },
-            { id: 9063, name: "RTU_A41", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 11.5, y: 8.9 },
-            { id: 9064, name: "RTU_A42", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 16.5, y: 8.9 },
-            { id: 9065, name: "RTU_A30", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 20.5, y: 8.9 },
-            { id: 9066, name: "RTU_A29", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 25.0, y: 8.9 },
-
-            // Lower Zone Sensors (ZN_0115 to ZN_0121)
-            { id: 9067, name: "ZN_0115", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 3.1, y: 9.8 },
-            { id: 9068, name: "ZN_0116", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 7.4, y: 9.8 },
-            { id: 9069, name: "ZN_0117", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 11.4, y: 9.8 },
-            { id: 9070, name: "ZN_0118", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 15.2, y: 9.8 },
-            { id: 9071, name: "ZN_0119", type: "asset", layer: "roof", category: "General", status: "maintenance", emoji: "📡", x: 19.6, y: 9.8 },
-            { id: 9072, name: "ZN_0120", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 23.4, y: 9.8 },
-            { id: 9073, name: "ZN_0121", type: "asset", layer: "roof", category: "General", status: "operational", emoji: "📡", x: 27.1, y: 9.8 },
-
-            // Bottom / South RTU Bank & Exhaust Fans (RTU_A07 to RTU_A01, EF_01, EF_02, RTU_17, RTU_18, RTU_C03, EF_A02)
-            { id: 9074, name: "RTU_A07", type: "asset", layer: "roof", category: "HVAC", status: "down", emoji: "❄️", x: 1.5, y: 10.8 },
-            { id: 9075, name: "RTU_A06", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 5.5, y: 10.8 },
-            { id: 9076, name: "RTU_A05", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 10.5, y: 10.8 },
-            { id: 9077, name: "RTU_A04", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 14.5, y: 10.8 },
-            { id: 9078, name: "RTU_A03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 19.5, y: 10.8 },
-            { id: 9079, name: "RTU_A02", type: "asset", layer: "roof", category: "HVAC", status: "maintenance", emoji: "❄️", x: 23.0, y: 10.8 },
-            { id: 9080, name: "RTU_A44", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 25.0, y: 10.8 },
-            { id: 9081, name: "RTU_A01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 27.3, y: 10.8 },
-
-            { id: 9082, name: "EF_01", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 6.3, y: 11.7 },
-            { id: 9083, name: "RTU_17", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 7.7, y: 11.7 },
-            { id: 9084, name: "EF_02", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 0.4, y: 12.3 },
-            { id: 9085, name: "RTU_18", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 1.9, y: 12.3 },
-            { id: 9086, name: "RTU_C03", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "❄️", x: 21.7, y: 11.9 },
-            { id: 9087, name: "EF_A02", type: "asset", layer: "roof", category: "HVAC", status: "operational", emoji: "🌀", x: 23.5, y: 11.9 }
-        ];
-
-        function ensureRoofLayerAssets(existingElements) {
-            const list = Array.isArray(existingElements) ? [...existingElements] : [];
-            const hasRoofAssets = list.some(el => (el.layer || 'ground') === 'roof');
-            if (!hasRoofAssets) {
-                return [...list, ...roofLayerAssets];
-            }
-            const existingNames = new Set(
-                list.filter(el => (el.layer || 'ground') === 'roof').map(el => (el.name || '').trim().toUpperCase())
-            );
-            const missingRoof = roofLayerAssets.filter(ra => !existingNames.has(ra.name.toUpperCase()));
-            return missingRoof.length > 0 ? [...list, ...missingRoof] : list;
-        }
-
-        let elements = [...roofLayerAssets];
+        let elements = [];
         let shiftLogs = [];
         let safetyLogs = [];
         let tomLogs = [];
@@ -1789,60 +1617,41 @@
         const svg = document.getElementById("layoutSvg");
         const viewport = document.getElementById("viewport");
         const syncStatus = document.getElementById("sync-status");
+
+        function initAerialPhotoControls() {
+            const urlInput = document.getElementById("aerialPhotoUrlInput");
+            const slider = document.getElementById("aerialOpacitySlider");
+            const label = document.getElementById("aerialOpacityLabel");
+            if (urlInput) urlInput.value = aerialPhotoUrl;
+            const pct = Math.round(aerialPhotoOpacity * 100);
+            if (slider) slider.value = pct;
+            if (label) label.innerText = `${pct}%`;
+        }
+        window.toggleAerialPhoto = function(checked) {
+            showAerialPhoto = checked;
+            render();
+        };
+        window.updateAerialPhotoUrl = function(url) {
+            aerialPhotoUrl = (url || "").trim();
+            try { localStorage.setItem("imi1_aerial_photo_url", aerialPhotoUrl); } catch (e) {}
+            render();
+        };
+        window.applyAerialPhotoFromInput = function() {
+            const input = document.getElementById("aerialPhotoUrlInput");
+            updateAerialPhotoUrl(input ? input.value : "");
+            showToast(aerialPhotoUrl ? "Aerial parking lot background updated." : "Cleared aerial photo URL.", "info");
+        };
+        window.updateAerialOpacity = function(pctVal) {
+            const num = Math.min(Math.max(Number(pctVal) || 0, 0), 100);
+            aerialPhotoOpacity = num / 100;
+            const label = document.getElementById("aerialOpacityLabel");
+            if (label) label.innerText = `${num}%`;
+            try { localStorage.setItem("imi1_aerial_photo_opacity", String(aerialPhotoOpacity)); } catch (e) {}
+            render();
+        };
+
         window.toggleSidebar = function() {
             document.getElementById("sidebar").classList.toggle("collapsed");
-        };
-        /* AERIAL UNDERLAY CONTROLS */
-        function syncAerialInputsFromState() {
-            const chk = document.getElementById("aerialBgToggle");
-            const box = document.getElementById("aerialControlsBox");
-            const urlEl = document.getElementById("aerialUrlInput");
-            const opEl = document.getElementById("aerialOpacityInput");
-            const opVal = document.getElementById("aerialOpacityVal");
-            const xEl = document.getElementById("aerialXInput");
-            const yEl = document.getElementById("aerialYInput");
-            const wEl = document.getElementById("aerialWInput");
-            const hEl = document.getElementById("aerialHInput");
-            if (chk) chk.checked = !!aerialConfig.enabled;
-            if (box) box.style.display = aerialConfig.enabled ? "flex" : "none";
-            if (urlEl) urlEl.value = aerialConfig.url;
-            if (opEl) opEl.value = aerialConfig.opacity;
-            if (opVal) opVal.innerText = `${Math.round(aerialConfig.opacity * 100)}%`;
-            if (xEl) xEl.value = aerialConfig.x;
-            if (yEl) yEl.value = aerialConfig.y;
-            if (wEl) wEl.value = aerialConfig.w;
-            if (hEl) hEl.value = aerialConfig.h;
-        }
-        window.toggleAerialBg = function(checked) {
-            aerialConfig.enabled = checked;
-            const box = document.getElementById("aerialControlsBox");
-            if (box) box.style.display = checked ? "flex" : "none";
-            localStorage.setItem("imi1_aerial_config", JSON.stringify(aerialConfig));
-            render();
-        };
-        window.updateAerialSettings = function() {
-            const urlEl = document.getElementById("aerialUrlInput");
-            const opEl = document.getElementById("aerialOpacityInput");
-            const opVal = document.getElementById("aerialOpacityVal");
-            const xEl = document.getElementById("aerialXInput");
-            const yEl = document.getElementById("aerialYInput");
-            const wEl = document.getElementById("aerialWInput");
-            const hEl = document.getElementById("aerialHInput");
-            if (urlEl) aerialConfig.url = urlEl.value.trim() || "./aerial-site.jpg";
-            if (opEl) aerialConfig.opacity = parseFloat(opEl.value) || 0.5;
-            if (opVal) opVal.innerText = `${Math.round(aerialConfig.opacity * 100)}%`;
-            if (xEl && !isNaN(parseFloat(xEl.value))) aerialConfig.x = parseFloat(xEl.value);
-            if (yEl && !isNaN(parseFloat(yEl.value))) aerialConfig.y = parseFloat(yEl.value);
-            if (wEl && !isNaN(parseFloat(wEl.value))) aerialConfig.w = Math.max(1, parseFloat(wEl.value));
-            if (hEl && !isNaN(parseFloat(hEl.value))) aerialConfig.h = Math.max(1, parseFloat(hEl.value));
-            localStorage.setItem("imi1_aerial_config", JSON.stringify(aerialConfig));
-            scheduleRender();
-        };
-        window.resetAerialCalibration = function() {
-            aerialConfig = Object.assign({}, defaultAerialConfig);
-            localStorage.setItem("imi1_aerial_config", JSON.stringify(aerialConfig));
-            syncAerialInputsFromState();
-            render();
         };
         /* SIMULATOR FUNCTIONS */
         window.openElectricalTrainingModal = function() {
@@ -2680,15 +2489,12 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
         function applyLayoutData(data) {
             if (!data) return;
             if (data.elements) {
-                const mapped = data.elements.map(el => {
+                elements = data.elements.map(el => {
                     if (el.type === 'conveyance_line' && !el.points && el.x1 !== undefined) {
                         el.points = [{x: el.x1, y: el.y1}, {x: el.x2, y: el.y2}];
                     }
                     return el;
                 });
-                elements = ensureRoofLayerAssets(mapped);
-            } else {
-                elements = ensureRoofLayerAssets(elements);
             }
             if (data.categories) categories = data.categories;
             if (data.shiftLogs) shiftLogs = data.shiftLogs;
@@ -2703,6 +2509,11 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (data.opsActions) opsActions = data.opsActions;
             if (data.safetyActions) safetyActions = data.safetyActions;
             if (data.tomActions) tomActions = data.tomActions;
+            if (data.aerialPhotoUrl && !aerialPhotoUrl) {
+                aerialPhotoUrl = data.aerialPhotoUrl;
+                const urlInput = document.getElementById("aerialPhotoUrlInput");
+                if (urlInput) urlInput.value = aerialPhotoUrl;
+            }
         }
         function refreshAllViewerPanels() {
             populateAllShiftDropdowns();
@@ -2763,15 +2574,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             saveToFirebase();
             showToast("Cleared completed tasks.", "success");
         };
-        /* RAF-BATCHED RENDER SCHEDULER FOR SMOOTH PAN/ZOOM & UPDATES */
-        let renderRafId = null;
-        function scheduleRender() {
-            if (renderRafId !== null) return;
-            renderRafId = requestAnimationFrame(() => {
-                renderRafId = null;
-                render();
-            });
-        }
         /* URL QUERY DEEP-LINKING (?asset=ID&layer=NAME&filter=TYPE) */
         let deepLinkApplied = false;
         function applyUrlDeepLinks() {
@@ -2815,7 +2617,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 console.warn("Cache fallback unavailable:", cacheErr);
             }
             if (!loadedFromCache) {
-                elements = ensureRoofLayerAssets([]);
                 syncStatus.innerText = "Offline / No Cached Data";
                 syncStatus.style.color = "#ef4444";
             }
@@ -2832,7 +2633,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     try {
                         localStorage.setItem("cached_layout", JSON.stringify({
                             ...data,
-                            elements: elements,
                             updatedAt: data.updatedAt || new Date().toISOString()
                         }));
                     } catch (e) {}
@@ -2841,7 +2641,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     setOfflineBannerState(false);
                     applyUrlDeepLinks();
                 } else {
-                    elements = ensureRoofLayerAssets([]);
                     syncStatus.innerText = "No Data Found";
                 }
                 refreshAllViewerPanels();
@@ -3647,42 +3446,54 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             viewport.innerHTML = "";
             updateTransformString();
             updateGlobalFilterCounts();
-            
-            // Site Background
+
+            const siteX = minCol * gridSize;
+            const siteY = minRow * gridSize;
+            const siteW = (maxCol - minCol) * gridSize;
+            const siteH = (maxRow - minRow) * gridSize;
+
+            // 1. Aerial / Parking Lot Background Image (rendered first so all grid lines, building, and assets sit on top)
             let siteBackground = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            const hasAerial = showAerialPhoto && aerialPhotoUrl;
+            if (hasAerial) {
+                let aerialImg = document.createElementNS("http://www.w3.org/2000/svg", "image");
+                aerialImg.setAttributeNS("http://www.w3.org/1999/xlink", "href", aerialPhotoUrl);
+                aerialImg.setAttribute("href", aerialPhotoUrl);
+                aerialImg.setAttribute("x", siteX);
+                aerialImg.setAttribute("y", siteY);
+                aerialImg.setAttribute("width", siteW);
+                aerialImg.setAttribute("height", siteH);
+                aerialImg.setAttribute("opacity", aerialPhotoOpacity);
+                aerialImg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+                aerialImg.style.pointerEvents = "none";
+                siteBackground.appendChild(aerialImg);
+            }
+
+            // 2. Site Earthwork / Tint Layer (semi-transparent when aerial photo is active so parking lots show through)
             let earthGrading = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-            earthGrading.setAttribute("x", minCol * gridSize);
-            earthGrading.setAttribute("y", minRow * gridSize);
-            earthGrading.setAttribute("width", (maxCol - minCol) * gridSize);
-            earthGrading.setAttribute("height", (maxRow - minRow) * gridSize);
-            earthGrading.setAttribute("fill", "#18110e");
-            earthGrading.setAttribute("stroke", "#281e17");
+            earthGrading.setAttribute("x", siteX);
+            earthGrading.setAttribute("y", siteY);
+            earthGrading.setAttribute("width", siteW);
+            earthGrading.setAttribute("height", siteH);
+            earthGrading.setAttribute("fill", hasAerial ? "#070d14" : "#18110e");
+            earthGrading.setAttribute("fill-opacity", hasAerial ? "0.22" : "1");
+            earthGrading.setAttribute("stroke", "#38bdf8");
+            earthGrading.setAttribute("stroke-opacity", hasAerial ? "0.45" : "0.25");
             earthGrading.setAttribute("stroke-width", "2");
             siteBackground.appendChild(earthGrading);
+
             let siteLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
             siteLabel.setAttribute("x", (minCol + 1) * gridSize);
             siteLabel.setAttribute("y", (minRow + 1) * gridSize);
-            siteLabel.setAttribute("fill", "#854d0e");
+            siteLabel.setAttribute("fill", "#f8fafc");
+            siteLabel.setAttribute("stroke", "#0b131d");
+            siteLabel.setAttribute("stroke-width", "3");
+            siteLabel.setAttribute("paint-order", "stroke");
             siteLabel.setAttribute("font-size", "12px");
             siteLabel.setAttribute("font-weight", "bold");
-            siteLabel.textContent = "▼ 6500 W MT HOPE HWY — SURROUNDING SITE EARTHWORK & AUTOMATION FOOTPRINT";
+            siteLabel.textContent = "▼ SURROUNDING SITE & PARKING LOTS";
             siteBackground.appendChild(siteLabel);
             viewport.appendChild(siteBackground);
-
-            // Aerial Building & Parking Lot Photo Underlay (Non-interactive, preserves all grid/asset coords)
-            if (aerialConfig.enabled && aerialConfig.url) {
-                const aerialImg = document.createElementNS("http://www.w3.org/2000/svg", "image");
-                aerialImg.setAttribute("href", aerialConfig.url);
-                aerialImg.setAttributeNS("http://www.w3.org/1999/xlink", "href", aerialConfig.url);
-                aerialImg.setAttribute("x", aerialConfig.x * gridSize);
-                aerialImg.setAttribute("y", aerialConfig.y * gridSize);
-                aerialImg.setAttribute("width", aerialConfig.w * gridSize);
-                aerialImg.setAttribute("height", aerialConfig.h * gridSize);
-                aerialImg.setAttribute("preserveAspectRatio", "none");
-                aerialImg.setAttribute("opacity", String(aerialConfig.opacity));
-                aerialImg.style.pointerEvents = "none";
-                viewport.appendChild(aerialImg);
-            }
 
             // Grid Lines & Labels
             for (let c = minCol; c <= maxCol; c++) {
@@ -3693,573 +3504,587 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 line.setAttribute("y2", maxRow * gridSize);
                 line.setAttribute("class", "grid-line");
                 viewport.appendChild(line);
-                if (c % 2 === 0 && c < maxCol) {
-                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    text.setAttribute("x", c * gridSize + 3);
-                    text.setAttribute("y", -3);
-                    text.setAttribute("class", "coord-label");
-                    text.textContent = c + 1;
-                    viewport.appendChild(text);
-                }
+                let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", (c * gridSize) + (gridSize / 2));
+                text.setAttribute("y", (minRow * gridSize) - 8);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("class", "coord-label");
+                text.textContent = c + 1; 
+                viewport.appendChild(text);
             }
-            for (let r = minRow; r <= maxRow; r++) {
+            for (let r = 0; r < buildingRows; r++) {
                 let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                line.setAttribute("x1", minCol * gridSize);
+                line.setAttribute("x1", 0);
                 line.setAttribute("y1", r * gridSize);
-                line.setAttribute("x2", maxCol * gridSize);
+                line.setAttribute("x2", buildingCols * gridSize);
                 line.setAttribute("y2", r * gridSize);
                 line.setAttribute("class", "grid-line");
                 viewport.appendChild(line);
-                if (r < maxRow) {
-                    let rowChar = getRowLabel(r);
-                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    text.setAttribute("x", -15);
-                    text.setAttribute("y", r * gridSize + 15);
-                    text.setAttribute("class", "coord-label");
-                    text.textContent = rowChar;
-                    viewport.appendChild(text);
-                }
+                let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", -10);
+                text.setAttribute("y", (r * gridSize) + (gridSize / 2) + 3);
+                text.setAttribute("text-anchor", "end");
+                text.setAttribute("class", "coord-label");
+                text.textContent = getRowLabel(r);
+                viewport.appendChild(text);
             }
-            // Building Outline
-            let bldgBorder = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-            bldgBorder.setAttribute("x", 0);
-            bldgBorder.setAttribute("y", 0);
-            bldgBorder.setAttribute("width", buildingCols * gridSize);
-            bldgBorder.setAttribute("height", buildingRows * gridSize);
-            bldgBorder.setAttribute("fill", aerialConfig.enabled ? "rgba(13, 25, 40, 0.25)" : "rgba(13, 25, 40, 0.85)");
-            bldgBorder.setAttribute("stroke", "#475569");
-            bldgBorder.setAttribute("stroke-width", "3");
-            bldgBorder.setAttribute("pointer-events", "none");
-            viewport.appendChild(bldgBorder);
-            // Filter Elements by Layer, Quick Filter, and Search
+            // Building Footprint (semi-transparent so surrounding parking lots & site remain visible)
+            let buildingWall = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            buildingWall.setAttribute("x", 0);
+            buildingWall.setAttribute("y", 0);
+            buildingWall.setAttribute("width", buildingCols * gridSize);
+            buildingWall.setAttribute("height", buildingRows * gridSize);
+            buildingWall.setAttribute("fill", "#0b131d");
+            buildingWall.setAttribute("fill-opacity", hasAerial ? "0.42" : "0.6");
+            buildingWall.setAttribute("stroke", "#38bdf8");
+            buildingWall.setAttribute("stroke-width", "2.5");
+            viewport.appendChild(buildingWall);
+
+            // Subtle Building Orientation Watermarks (Toggleable)
+            if (showZoneLabels) {
+                const zoneGuides = [
+                    { x: 5 * gridSize, y: 6.5 * gridSize, label: "WEST SECTOR (COLS 1–10)" },
+                    { x: 15 * gridSize, y: 6.5 * gridSize, label: "CENTRAL CORE (COLS 11–20)" },
+                    { x: 25 * gridSize, y: 6.5 * gridSize, label: "EAST SECTOR (COLS 21–30)" }
+                ];
+                zoneGuides.forEach((zg, idx) => {
+                    if (idx > 0) {
+                        const divLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                        divLine.setAttribute("x1", idx * 10 * gridSize);
+                        divLine.setAttribute("y1", 0);
+                        divLine.setAttribute("x2", idx * 10 * gridSize);
+                        divLine.setAttribute("y2", buildingRows * gridSize);
+                        divLine.setAttribute("stroke", "#38bdf8");
+                        divLine.setAttribute("stroke-opacity", "0.35");
+                        divLine.setAttribute("stroke-width", "1");
+                        divLine.setAttribute("stroke-dasharray", "4,4");
+                        divLine.style.pointerEvents = "none";
+                        viewport.appendChild(divLine);
+                    }
+                    const zTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    zTxt.setAttribute("x", zg.x);
+                    zTxt.setAttribute("y", zg.y);
+                    zTxt.setAttribute("text-anchor", "middle");
+                    zTxt.setAttribute("fill", "#e0f2fe");
+                    zTxt.setAttribute("fill-opacity", "0.28");
+                    zTxt.setAttribute("font-size", "12px");
+                    zTxt.setAttribute("font-weight", "bold");
+                    zTxt.style.pointerEvents = "none";
+                    zTxt.textContent = zg.label;
+                    viewport.appendChild(zTxt);
+                });
+            }
+            let layerTitleName = currentLayer.replace(/_/g, ' ').toUpperCase();
+            let topLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            topLabel.setAttribute("x", 0.5 * gridSize);
+            topLabel.setAttribute("y", -8);
+            topLabel.setAttribute("fill", "#38bdf8");
+            topLabel.setAttribute("font-size", "10px");
+            topLabel.setAttribute("font-weight", "bold");
+            topLabel.textContent = `SOUTH WALL - ROW A (${layerTitleName} LAYER) ▲`;
+            viewport.appendChild(topLabel);
+            let bottomLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            bottomLabel.setAttribute("x", 0.5 * gridSize);
+            bottomLabel.setAttribute("y", (buildingRows * gridSize) + 18);
+            bottomLabel.setAttribute("fill", "#38bdf8");
+            bottomLabel.setAttribute("font-size", "10px");
+            bottomLabel.setAttribute("font-weight", "bold");
+            bottomLabel.textContent = `NORTH WALL - ROW N ▼`;
+            viewport.appendChild(bottomLabel);
+            // Draw Heatmap Overlay Circles if enabled
+            if (showHeatmap) {
+                elements.forEach(el => {
+                    let ticketCount = (el.workTickets || []).length;
+                    if (ticketCount > 0 || el.status === 'down') {
+                        let cx = (el.x * gridSize) + (gridSize / 2);
+                        let cy = (el.y * gridSize) + (gridSize / 2);
+                        let radius = Math.min(30 + (ticketCount * 15), 90);
+                        let heatCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        heatCircle.setAttribute("cx", cx);
+                        heatCircle.setAttribute("cy", cy);
+                        heatCircle.setAttribute("r", radius);
+                        heatCircle.setAttribute("fill", el.status === 'down' ? "#ef4444" : "#f59e0b");
+                        heatCircle.setAttribute("fill-opacity", "0.35");
+                        viewport.appendChild(heatCircle);
+                    }
+                });
+            }
+            // Render Elements with Search & Quick-Filter Filtering
             let visibleElements = elements.filter(el => {
-                if (currentLayer === 'assets') {
-                    // Show all
-                } else {
-                    let itemLayer = el.layer || 'ground';
-                    if (itemLayer !== currentLayer) return false;
-                }
-                if (activeQuickFilter === 'down' && el.status !== 'down') return false;
-                if (activeQuickFilter === 'pm_due' && getPmAlertStatus(el.pmDue) !== 'overdue') return false;
-                if (activeQuickFilter === 'parts_needed' && el.partsNeeded !== true) return false;
-                if (activeQuickFilter === 'water' && el.layer !== 'water' && (!el.category || !el.category.toLowerCase().includes('water'))) return false;
-                if (activeQuickFilter === 'estop' && !el.estopZone && (!el.category || !el.category.toLowerCase().includes('safety'))) return false;
                 if (searchQuery) {
-                    let nameMatch = el.name && el.name.toLowerCase().includes(searchQuery);
-                    let idMatch = el.id && el.id.toString() === searchQuery;
-                    let plcMatch = el.plcNode && el.plcNode.toLowerCase().includes(searchQuery);
-                    let catMatch = el.category && el.category.toLowerCase().includes(searchQuery);
-                    let estopMatch = el.estopZone && el.estopZone.toLowerCase().includes(searchQuery);
-                    let vendorMatch = el.vendorName && el.vendorName.toLowerCase().includes(searchQuery);
-                    let bomMatch = el.spareParts && el.spareParts.some(p => (p.partName && p.partName.toLowerCase().includes(searchQuery)) || (p.partNum && p.partNum.toLowerCase().includes(searchQuery)) || (p.binLoc && p.binLoc.toLowerCase().includes(searchQuery)));
-                    let gridMatch = `${getRowLabel(Math.floor(el.y))}${Math.floor(el.x + 1)}`.toLowerCase().includes(searchQuery);
-                    if (!nameMatch && !idMatch && !plcMatch && !catMatch && !estopMatch && !vendorMatch && !bomMatch && !gridMatch) return false;
+                    let matchesName = el.name && el.name.toLowerCase().includes(searchQuery);
+                    let matchesCat = el.category && el.category.toLowerCase().includes(searchQuery);
+                    let matchesId = el.id !== undefined && el.id.toString().includes(searchQuery);
+                    let matchesPlc = el.plcNode && el.plcNode.toLowerCase().includes(searchQuery);
+                    if (!matchesName && !matchesCat && !matchesId && !matchesPlc) return false;
                 }
-                return true;
+                if (activeQuickFilter === 'down') return el.status === 'down';
+                if (activeQuickFilter === 'pm_due') return getPmAlertStatus(el.pmDue) === 'overdue';
+                if (activeQuickFilter === 'parts_needed') return el.partsNeeded === true;
+                if (activeQuickFilter === 'water') return el.layer === 'water' || (el.category && el.category.toLowerCase().includes('water'));
+                if (activeQuickFilter === 'estop') return el.estopZone || (el.category && el.category.toLowerCase().includes('safety'));
+                if (currentLayer === 'assets') return el.type === 'asset' || el.type === 'conveyance_line';
+                if (currentLayer === 'conveyance') return el.type === 'conveyance_line' || el.type === 'conveyance_run';
+                if (currentLayer === 'loto') return el.type === 'asset' && el.category === 'LOTO Isolation';
+                return (el.layer || 'ground') === currentLayer;
             });
             currentSearchMatches = searchQuery ? visibleElements : [];
-            const matchCountEl = document.getElementById("searchMatchCount");
-            if (matchCountEl) {
-                if (!searchQuery) {
-                    matchCountEl.innerText = "";
-                } else if (currentSearchMatches.length === 0) {
-                    matchCountEl.innerText = "0 matches";
-                    matchCountEl.style.color = "#ef4444";
-                } else {
-                    matchCountEl.innerText = `${currentSearchMatches.length} match${currentSearchMatches.length === 1 ? "" : "es"}`;
-                    matchCountEl.style.color = "#10b981";
-                }
-            }
             updateLayerStatusStrip(visibleElements);
-            // Render Elements
+            const countEl = document.getElementById("searchMatchCount");
+            if (countEl) {
+                countEl.innerText = searchQuery ? `${visibleElements.length} match${visibleElements.length === 1 ? '' : 'es'}` : "";
+            }
             visibleElements.forEach(el => {
                 let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
                 g.setAttribute("class", "item-group");
-                
-                // --- CONVEYANCE LINE ---
-                if (el.type === 'conveyance_line') {
-                    let lineColor = getCategoryColor(el.category || 'Conveyance');
-                    let pts = el.points || [{x: el.x1 || 0, y: el.y1 || 0}, {x: el.x2 || 5, y: el.y2 || 0}];
-                    let pointsStr = pts.map(p => `${p.x * gridSize},${p.y * gridSize}`).join(" ");
-                    let polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-                    polyline.setAttribute("points", pointsStr);
-                    polyline.setAttribute("fill", "none");
-                    polyline.setAttribute("stroke", lineColor);
-                    polyline.setAttribute("stroke-width", "6");
-                    polyline.setAttribute("stroke-linecap", "round");
-                    polyline.setAttribute("stroke-linejoin", "round");
-                    polyline.setAttribute("class", "item-shape");
-                    g.appendChild(polyline);
-                    for (let i = 0; i < pts.length - 1; i++) {
-                        let p1 = pts[i], p2 = pts[i+1];
-                        let midX = ((p1.x + p2.x) / 2) * gridSize;
-                        let midY = ((p1.y + p2.y) / 2) * gridSize;
-                        let angle = Math.atan2((p2.y - p1.y) * gridSize, (p2.x - p1.x) * gridSize) * (180 / Math.PI);
-                        let arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-                        arrow.setAttribute("points", "-5,-3 5,0 -5,3");
-                        arrow.setAttribute("fill", "#fff");
-                        arrow.setAttribute("transform", `translate(${midX}, ${midY}) rotate(${angle})`);
-                        arrow.setAttribute("pointer-events", "none");
-                        g.appendChild(arrow);
+                g.addEventListener("pointerdown", (e) => {
+                    itemTapState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
+                });
+                g.addEventListener("pointermove", (e) => {
+                    if (itemTapState.pointerId === e.pointerId) {
+                        if (Math.hypot(e.clientX - itemTapState.startX, e.clientY - itemTapState.startY) > 6) {
+                            itemTapState.moved = true;
+                        }
                     }
-                    let midPt = pts[Math.floor(pts.length / 2)];
-                    let label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    label.setAttribute("x", midPt.x * gridSize);
-                    label.setAttribute("y", midPt.y * gridSize - 10);
-                    label.setAttribute("fill", lineColor);
-                    label.setAttribute("font-size", "9px");
-                    label.setAttribute("font-weight", "bold");
-                    label.setAttribute("text-anchor", "middle");
-                    label.setAttribute("pointer-events", "none");
-                    label.textContent = el.name;
-                    g.appendChild(label);
-                } 
-                // --- ROOM / ZONE ---
-                else if (el.type === 'room') {
+                });
+                g.addEventListener("pointerup", (e) => {
+                    if (itemTapState.pointerId === e.pointerId && !itemTapState.moved && activePointers.size <= 1) {
+                        e.stopPropagation();
+                        isPanning = false;
+                        container.classList.remove("panning");
+                        activePointers.delete(e.pointerId);
+                        openModal(el);
+                    }
+                    itemTapState.pointerId = null;
+                });
+                if (el.type === 'conveyance_line') {
+                    let pts = el.points || [];
+                    if (pts.length >= 2) {
+                        let pathStr = `M ${pts[0].x * gridSize} ${pts[0].y * gridSize}`;
+                        for (let i = 1; i < pts.length; i++) {
+                            pathStr += ` L ${pts[i].x * gridSize} ${pts[i].y * gridSize}`;
+                        }
+                        let path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                        path.setAttribute("d", pathStr);
+                        path.setAttribute("fill", "none");
+                        path.setAttribute("stroke", el.conveyanceType === 'flex' ? "#fbbf24" : "#22d3ee");
+                        path.setAttribute("stroke-width", el.conveyanceType === 'flex' ? "4" : "6");
+                        if (el.conveyanceType === 'flex') path.setAttribute("stroke-dasharray", "6,4");
+                        
+                        let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                        let midPt = pts[Math.floor(pts.length / 2)];
+                        text.setAttribute("x", midPt.x * gridSize);
+                        text.setAttribute("y", (midPt.y * gridSize) - 6);
+                        text.setAttribute("text-anchor", "middle");
+                        text.setAttribute("fill", "#fff");
+                        text.setAttribute("font-size", "10px");
+                        text.setAttribute("font-weight", "bold");
+                        text.textContent = el.name;
+                        g.appendChild(path);
+                        g.appendChild(text);
+                    }
+                } else if (el.type === 'asset') {
+                    let cx = (el.x * gridSize) + (gridSize / 2);
+                    let cy = (el.y * gridSize) + (gridSize / 2);
+                    let catColor = getCategoryColor(el.category);
+                    let statusColor = getStatusColor(el.status || 'operational');
+                    let pmAlert = getPmAlertStatus(el.pmDue);
+                    if (searchQuery) {
+                        let searchRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        searchRing.setAttribute("cx", cx);
+                        searchRing.setAttribute("cy", cy);
+                        searchRing.setAttribute("class", "search-highlight-ring");
+                        g.appendChild(searchRing);
+                    }
+                    if (pmAlert !== 'none') {
+                        let pulseRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        pulseRing.setAttribute("cx", cx);
+                        pulseRing.setAttribute("cy", cy);
+                        pulseRing.setAttribute("class", pmAlert === 'overdue' ? 'pm-overdue-pulse' : 'pm-due-pulse');
+                        g.appendChild(pulseRing);
+                    }
+                    let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", cx);
+                    circle.setAttribute("cy", cy);
+                    circle.setAttribute("r", 7); 
+                    circle.setAttribute("fill", "#111b27");
+                    circle.setAttribute("stroke", catColor);
+                    circle.setAttribute("stroke-width", "2");
+                    let statusDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    statusDot.setAttribute("cx", cx + 6);
+                    statusDot.setAttribute("cy", cy - 6);
+                    statusDot.setAttribute("r", 3);
+                    statusDot.setAttribute("fill", statusColor);
+                    statusDot.setAttribute("stroke", "#0b131d");
+                    statusDot.setAttribute("stroke-width", "1");
+                    let emojiText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    emojiText.setAttribute("x", cx);
+                    emojiText.setAttribute("y", cy + 1);
+                    emojiText.setAttribute("text-anchor", "middle");
+                    emojiText.setAttribute("dominant-baseline", "central");
+                    emojiText.setAttribute("font-size", "9px");
+                    emojiText.style.pointerEvents = "none";
+                    emojiText.textContent = el.emoji || "📍";
+                    /* PARTS NEEDED MAP BADGE */
+                    if (el.partsNeeded) {
+                        let partsBadge = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                        partsBadge.setAttribute("x", cx - 12);
+                        partsBadge.setAttribute("y", cy - 7);
+                        partsBadge.setAttribute("font-size", "10px");
+                        partsBadge.style.pointerEvents = "none";
+                        partsBadge.textContent = "📦";
+                        g.appendChild(partsBadge);
+                    }
+                    let popupGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    popupGroup.setAttribute("class", "asset-popup");
+                    let boxWidth = (el.name.length * 6.5) + 12;
+                    let popupBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    popupBg.setAttribute("x", cx - (boxWidth / 2));
+                    popupBg.setAttribute("y", cy - 28);
+                    popupBg.setAttribute("width", boxWidth);
+                    popupBg.setAttribute("height", 18);
+                    popupBg.setAttribute("rx", 4);
+                    popupBg.setAttribute("fill", "#0b131d");
+                    popupBg.setAttribute("stroke", catColor);
+                    popupBg.setAttribute("stroke-width", "1.5");
+                    let popupText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    popupText.setAttribute("x", cx);
+                    popupText.setAttribute("y", cy - 16);
+                    popupText.setAttribute("text-anchor", "middle");
+                    popupText.setAttribute("fill", "#ffffff");
+                    popupText.setAttribute("font-size", "10px");
+                    popupText.setAttribute("font-weight", "bold");
+                    popupText.textContent = el.name;
+                    popupGroup.appendChild(popupBg);
+                    popupGroup.appendChild(popupText);
+                    g.appendChild(circle);
+                    g.appendChild(statusDot);
+                    g.appendChild(emojiText);
+                    g.appendChild(popupGroup);
+                } else {
                     let rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
                     rect.setAttribute("x", el.x * gridSize);
                     rect.setAttribute("y", el.y * gridSize);
                     rect.setAttribute("width", el.w * gridSize);
                     rect.setAttribute("height", el.h * gridSize);
-                    rect.setAttribute("fill", el.color || "#3b82f6");
-                    rect.setAttribute("fill-opacity", "0.28");
-                    rect.setAttribute("stroke", el.color || "#3b82f6");
-                    rect.setAttribute("stroke-width", "2");
-                    rect.setAttribute("class", "item-shape");
+                    
+                    if (el.type === 'yard') {
+                        rect.setAttribute("fill", "#b45309"); rect.setAttribute("fill-opacity", "0.3"); rect.setAttribute("stroke", "#d97706");
+                    } else if (el.type === 'racking') {
+                        rect.setAttribute("fill", "#d97706"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#f59e0b");
+                    } else if (el.type === 'mezzanine') {
+                        rect.setAttribute("fill", "#10b981"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#34d399");
+                    } else {
+                        rect.setAttribute("fill", "#0284c7"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#38bdf8");
+                    }
+                    rect.setAttribute("stroke-width", searchQuery ? "2.5" : "1");
+                    
+                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", (el.x * gridSize) + 6);
+                    text.setAttribute("y", (el.y * gridSize) + 16);
+                    text.setAttribute("fill", "#fff");
+                    text.setAttribute("font-size", "10px");
+                    text.setAttribute("font-weight", "bold");
+                    text.style.pointerEvents = "none";
+                    text.textContent = el.name;
                     g.appendChild(rect);
-                    let fontSize = Math.min(11, Math.max(7, (el.w * gridSize) / (el.name.length * 0.7)));
-                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    text.setAttribute("x", (el.x + el.w / 2) * gridSize);
-                    text.setAttribute("y", (el.y + el.h / 2) * gridSize + 3);
-                    text.setAttribute("fill", "#ffffff");
-                    text.setAttribute("font-size", fontSize + "px");
-                    text.setAttribute("font-weight", "bold");
-                    text.setAttribute("text-anchor", "middle");
-                    text.setAttribute("pointer-events", "none");
-                    text.textContent = el.name;
                     g.appendChild(text);
-                } 
-                // --- ASSET ---
-                else if (el.type === 'asset') {
-                    let catColor = getCategoryColor(el.category);
-                    let statColor = getStatusColor(el.status);
-                    let pmState = getPmAlertStatus(el.pmDue);
-                    let cx = (el.x + 0.5) * gridSize;
-                    let cy = (el.y + 0.5) * gridSize;
-                    if (showHeatmap && el.tickets && el.tickets.length > 0) {
-                        let heatRadius = Math.min(50, 15 + (el.tickets.length * 8));
-                        let heatCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        heatCircle.setAttribute("cx", cx);
-                        heatCircle.setAttribute("cy", cy);
-                        heatCircle.setAttribute("r", heatRadius);
-                        heatCircle.setAttribute("fill", "#ef4444");
-                        heatCircle.setAttribute("fill-opacity", "0.35");
-                        heatCircle.setAttribute("pointer-events", "none");
-                        g.appendChild(heatCircle);
-                    }
-                    if (pmState === 'overdue' || pmState === 'due_soon') {
-                        let pulseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        pulseCircle.setAttribute("cx", cx);
-                        pulseCircle.setAttribute("cy", cy);
-                        pulseCircle.setAttribute("r", 9);
-                        pulseCircle.setAttribute("class", pmState === 'overdue' ? "pm-overdue-pulse" : "pm-due-pulse");
-                        pulseCircle.setAttribute("pointer-events", "none");
-                        g.appendChild(pulseCircle);
-                    }
-                    if (searchQuery) {
-                        let searchRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        searchRing.setAttribute("cx", cx);
-                        searchRing.setAttribute("cy", cy);
-                        searchRing.setAttribute("r", 12);
-                        searchRing.setAttribute("class", "search-highlight-ring");
-                        g.appendChild(searchRing);
-                    }
-                    let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    circle.setAttribute("cx", cx);
-                    circle.setAttribute("cy", cy);
-                    circle.setAttribute("r", 7);
-                    circle.setAttribute("fill", "#111b27");
-                    circle.setAttribute("stroke", catColor);
-                    circle.setAttribute("stroke-width", "3");
-                    circle.setAttribute("class", "item-shape");
-                    g.appendChild(circle);
-                    if (el.emoji) {
-                        let emojiText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                        emojiText.setAttribute("x", cx);
-                        emojiText.setAttribute("y", cy + 3);
-                        emojiText.setAttribute("font-size", "9px");
-                        emojiText.setAttribute("text-anchor", "middle");
-                        emojiText.setAttribute("pointer-events", "none");
-                        emojiText.textContent = el.emoji;
-                        g.appendChild(emojiText);
-                    }
-                    let statusDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    statusDot.setAttribute("cx", cx + 6);
-                    statusDot.setAttribute("cy", cy - 6);
-                    statusDot.setAttribute("r", 3);
-                    statusDot.setAttribute("fill", statColor);
-                    statusDot.setAttribute("stroke", "#0b131d");
-                    statusDot.setAttribute("stroke-width", "1");
-                    statusDot.setAttribute("pointer-events", "none");
-                    g.appendChild(statusDot);
-                    // SPARE PARTS NEEDED BADGE
-                    if (el.partsNeeded === true) {
-                        let partsBadge = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                        partsBadge.setAttribute("x", cx - 10);
-                        partsBadge.setAttribute("y", cy - 5);
-                        partsBadge.setAttribute("font-size", "9px");
-                        partsBadge.setAttribute("pointer-events", "none");
-                        partsBadge.textContent = "📦";
-                        g.appendChild(partsBadge);
-                    }
-                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    text.setAttribute("x", cx);
-                    text.setAttribute("y", (el.y + 1.25) * gridSize);
-                    text.setAttribute("fill", "#e0e1dd");
-                    text.setAttribute("font-size", "7px");
-                    text.setAttribute("font-weight", "bold");
-                    text.setAttribute("text-anchor", "middle");
-                    text.setAttribute("pointer-events", "none");
-                    text.textContent = el.name;
-                    g.appendChild(text);
-                    // Hover Tooltip
-                    let tooltip = document.createElementNS("http://www.w3.org/2000/svg", "g");
-                    tooltip.setAttribute("class", "asset-popup");
-                    let bgRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-                    bgRect.setAttribute("x", cx - 65);
-                    bgRect.setAttribute("y", cy - 54);
-                    bgRect.setAttribute("width", "130");
-                    bgRect.setAttribute("height", "44");
-                    bgRect.setAttribute("rx", "4");
-                    bgRect.setAttribute("fill", "#0b131d");
-                    bgRect.setAttribute("stroke", "#38bdf8");
-                    bgRect.setAttribute("stroke-width", "1");
-                    tooltip.appendChild(bgRect);
-                    let t1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    t1.setAttribute("x", cx);
-                    t1.setAttribute("y", cy - 41);
-                    t1.setAttribute("fill", "#38bdf8");
-                    t1.setAttribute("font-size", "8px");
-                    t1.setAttribute("font-weight", "bold");
-                    t1.setAttribute("text-anchor", "middle");
-                    t1.textContent = el.name;
-                    tooltip.appendChild(t1);
-                    let t2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    t2.setAttribute("x", cx);
-                    t2.setAttribute("y", cy - 30);
-                    t2.setAttribute("fill", "#94a3b8");
-                    t2.setAttribute("font-size", "7px");
-                    t2.setAttribute("text-anchor", "middle");
-                    t2.textContent = `${el.category || 'General'} | ${el.status || 'operational'}`;
-                    tooltip.appendChild(t2);
-                    let t3 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    t3.setAttribute("x", cx);
-                    t3.setAttribute("y", cy - 19);
-                    t3.setAttribute("fill", "#10b981");
-                    t3.setAttribute("font-size", "6.5px");
-                    t3.setAttribute("text-anchor", "middle");
-                    let plcInfo = el.plcNode ? `PLC: ${el.plcNode}` : `Tap to inspect details`;
-                    t3.textContent = plcInfo;
-                    tooltip.appendChild(t3);
-                    g.appendChild(tooltip);
                 }
-                // Click/Tap Handler to Open Modal
-                g.addEventListener("pointerdown", (e) => {
-                    e.stopPropagation();
-                    itemTapState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
-                });
-                g.addEventListener("pointermove", (e) => {
-                    if (itemTapState.pointerId === e.pointerId) {
-                        let dist = Math.hypot(e.clientX - itemTapState.startX, e.clientY - itemTapState.startY);
-                        if (dist > 6) itemTapState.moved = true;
-                    }
-                });
-                g.addEventListener("pointerup", (e) => {
-                    e.stopPropagation();
-                    if (itemTapState.pointerId === e.pointerId && !itemTapState.moved) {
-                        openModal(el);
-                    }
-                    itemTapState.pointerId = null;
-                });
                 viewport.appendChild(g);
             });
-            // Building Zone Orientation Labels
-            if (showZoneLabels) {
-                let bldgLabelGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-                bldgLabelGroup.setAttribute("pointer-events", "none");
-                let textNorth = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                textNorth.setAttribute("x", (buildingCols / 2) * gridSize);
-                textNorth.setAttribute("y", -18);
-                textNorth.setAttribute("fill", "#64748b");
-                textNorth.setAttribute("font-size", "11px");
-                textNorth.setAttribute("font-weight", "bold");
-                textNorth.setAttribute("text-anchor", "middle");
-                textNorth.textContent = "▲ REAR / NORTH EXPANSION & AUTOMATION FIELD (ROWS N1 - N6) ▲";
-                bldgLabelGroup.appendChild(textNorth);
-                let textSouth = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                textSouth.setAttribute("x", (buildingCols / 2) * gridSize);
-                textSouth.setAttribute("y", (buildingRows + 0.8) * gridSize);
-                textSouth.setAttribute("fill", "#64748b");
-                textSouth.setAttribute("font-size", "11px");
-                textSouth.setAttribute("font-weight", "bold");
-                textSouth.setAttribute("text-anchor", "middle");
-                textSouth.textContent = "▼ SOUTH WALL / TRAILER DOCKING & YARD (ROWS N - T) ▼";
-                bldgLabelGroup.appendChild(textSouth);
-                viewport.appendChild(bldgLabelGroup);
-            }
         }
-        /* VIEW-ONLY MODAL DISPLAY */
-        function openModal(el) {
-            selectedId = el.id;
-            document.getElementById("modalElementId").value = el.id;
-            document.getElementById("modalName").value = el.name;
-            let rowLabel = getRowLabel(Math.floor(el.y || 0));
-            let colNum = ((el.x || 0) + 1).toFixed(1);
-            document.getElementById("modalGridHuman").value = `Row ${rowLabel}, Col ${colNum}`;
-            document.getElementById("modalX").value = el.x || 0;
-            document.getElementById("modalY").value = el.y || 0;
-            // New Tech Safety Banner & Quick-Check Callouts
-            const safetyBox = document.getElementById("modalSafetyCallout");
-            const safetyHtml = buildSafetyCallout(el);
-            if (safetyBox) {
-                safetyBox.style.display = safetyHtml ? "block" : "none";
-                safetyBox.innerHTML = safetyHtml;
-            }
-            const quickCheckBox = document.getElementById("modalNewTechQuickCheck");
-            if (quickCheckBox) {
-                quickCheckBox.style.display = "block";
-                quickCheckBox.innerHTML = buildNewTechQuickCheck(el);
-            }
-            // Contextual Simulator Launch Button
-            currentModalAssetSimTarget = detectSimulatorForElement(el);
-            const simBtn = document.getElementById("assetPracticeSimBtn");
-            if (simBtn) {
-                if (currentModalAssetSimTarget) {
-                    simBtn.style.display = "inline-block";
-                    simBtn.innerText = currentModalAssetSimTarget.label;
-                } else {
-                    simBtn.style.display = "none";
-                }
-            }
-            if (el.type === 'asset') {
-                document.getElementById("modalTitle").innerText = `Inspect Asset: ${el.name}`;
-                document.getElementById("modalAssetFields").style.display = "flex";
-                document.getElementById("modalDependencyContainer").style.display = "flex";
-                document.getElementById("modalDocLinkContainer").style.display = "block";
-                document.getElementById("modalLotoContainer").style.display = "block";
-                document.getElementById("modalPmContainer").style.display = "flex";
-                document.getElementById("modalPredictiveContainer").style.display = "flex";
-                document.getElementById("modalUtilitiesContainer").style.display = "flex";
-                document.getElementById("modalVendorContainer").style.display = "flex";
-                document.getElementById("modalBomContainer").style.display = "block";
-                document.getElementById("modalTicketsContainer").style.display = "block";
-                
-                document.getElementById("modalCategory").value = el.category || 'General';
-                document.getElementById("modalStatus").value = (el.status || 'operational').toUpperCase();
-                const parentEl = resolveParentAsset(el.parentId);
-                document.getElementById("modalParentAsset").value = parentEl
-                    ? `${parentEl.name} (ID: ${parentEl.id})`
-                    : (el.parentId ? `Parent ID: ${el.parentId}` : "None / Independent");
-                const jumpParentBtn = document.getElementById("jumpToParentBtn");
-                if (jumpParentBtn) {
-                    jumpParentBtn.style.display = parentEl ? "inline-block" : "none";
-                }
-                document.getElementById("modalPlcNode").value = el.plcNode || "N/A";
-                document.getElementById("modalManualUrl").value = el.manualUrl || "";
-                document.getElementById("modalLastInspect").value = el.lastInspect || "";
-                document.getElementById("modalPmDue").value = el.pmDue || "";
-                document.getElementById("modalRunHours").value = el.runHours || "N/A";
-                document.getElementById("modalTemp").value = el.temp || "N/A";
-                document.getElementById("modalVibration").value = el.vibration || "N/A";
-                document.getElementById("modalLube").value = el.lube || "N/A";
-                document.getElementById("modalUtilityDraw").value = el.utilityDraw || "N/A";
-                document.getElementById("modalEstopZone").value = el.estopZone || "N/A";
-                document.getElementById("modalVendorName").value = el.vendorName || "N/A";
-                document.getElementById("modalVendorContact").value = el.vendorContact || "N/A";
-                // LOTO Checklist (Read-Only)
-                let lotoList = document.getElementById("lotoChecklistList");
-                lotoList.innerHTML = "";
-                if (el.lotoSteps && el.lotoSteps.length > 0) {
-                    el.lotoSteps.forEach((stepObj, i) => {
-                        let div = document.createElement("div");
-                        div.className = "loto-step";
-                        div.innerHTML = `<span>${i + 1}. ${stepObj.step}</span>`;
-                        lotoList.appendChild(div);
-                    });
-                } else {
-                    lotoList.innerHTML = `<span style="color:#64748b; font-size:11px;">No LOTO sequence documented.</span>`;
-                }
-                // Spare Parts (Read-Only)
-                let bomBody = document.getElementById("bomBody");
-                bomBody.innerHTML = "";
-                if (el.spareParts && el.spareParts.length > 0) {
-                    el.spareParts.forEach(part => {
-                        let tr = document.createElement("tr");
-                        tr.innerHTML = `<td>${part.partName || ''}</td><td>${part.partNum || ''}</td><td>${part.binLoc || ''}</td>`;
-                        bomBody.appendChild(tr);
-                    });
-                } else {
-                    bomBody.innerHTML = `<tr><td colspan="3" style="color:#64748b; font-style:italic;">No spare parts mapped.</td></tr>`;
-                }
-                // Open Breakdown Tickets (Read-Only)
-                let ticketsBox = document.getElementById("ticketsBox");
-                ticketsBox.innerHTML = "";
-                if (el.tickets && el.tickets.length > 0) {
-                    el.tickets.forEach(t => {
-                        let div = document.createElement("div");
-                        div.className = "note-entry";
-                        div.innerHTML = `<span class="note-timestamp" style="color:#ef4444;">[${t.time}] ${t.wo || 'WO-OPEN'} (${t.priority}):</span> ${t.issue}`;
-                        ticketsBox.appendChild(div);
-                    });
-                } else {
-                    ticketsBox.innerHTML = `<span style="color:#64748b; font-style:italic;">No active breakdown tickets.</span>`;
-                }
-            } else {
-                document.getElementById("modalTitle").innerText = `Inspect Item: ${el.name}`;
-                document.getElementById("modalAssetFields").style.display = "none";
-                document.getElementById("modalDependencyContainer").style.display = "none";
-                document.getElementById("modalDocLinkContainer").style.display = "none";
-                document.getElementById("modalLotoContainer").style.display = "none";
-                document.getElementById("modalPmContainer").style.display = "none";
-                document.getElementById("modalPredictiveContainer").style.display = "none";
-                document.getElementById("modalUtilitiesContainer").style.display = "none";
-                document.getElementById("modalVendorContainer").style.display = "none";
-                document.getElementById("modalBomContainer").style.display = "none";
-                document.getElementById("modalTicketsContainer").style.display = "none";
-            }
-            // Photos Gallery
-            let gallery = document.getElementById("modalPhotoGallery");
-            gallery.innerHTML = "";
-            if (el.photos && el.photos.length > 0) {
-                el.photos.forEach((photoSrc, idx) => {
-                    let thumb = document.createElement("div");
-                    thumb.className = "photo-thumb-container";
-                    let img = document.createElement("img");
-                    img.src = photoSrc;
-                    img.onclick = () => openLightbox(photoSrc, `${el.name} - Photo ${idx + 1}`);
-                    thumb.appendChild(img);
-                    gallery.appendChild(thumb);
-                });
-            } else {
-                gallery.innerHTML = `<span style="color:#64748b; font-size:11px;">No photos attached.</span>`;
-            }
-            // Spreadsheet Details (Read-Only)
-            let tbody = document.getElementById("spreadsheetBody");
-            tbody.innerHTML = "";
-            if (el.details && el.details.length > 0) {
-                el.details.forEach(row => {
-                    let tr = document.createElement("tr");
-                    tr.innerHTML = `<td>${row.field || ''}</td><td>${row.value || ''}</td>`;
-                    tbody.appendChild(tr);
-                });
-            } else {
-                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; font-style:italic;">No custom records.</td></tr>`;
-            }
-            document.getElementById("modal-overlay").style.display = "flex";
+        function getPinchDistance(p1, p2) {
+            let dx = p1.clientX - p2.clientX;
+            let dy = p1.clientY - p2.clientY;
+            return Math.sqrt(dx * dx + dy * dy);
         }
-        window.openManualUrl = function() {
-            let url = document.getElementById("modalManualUrl").value.trim();
-            if (url) window.open(url, '_blank');
-            else showToast("No manual URL linked for this asset.", "info");
-        };
-        function openLightbox(src, caption) {
-            document.getElementById("lightboxImage").src = src;
-            document.getElementById("lightboxCaption").innerText = caption || "";
-            document.getElementById("lightbox-overlay").style.display = "flex";
+        function getPinchCenter(p1, p2) {
+            return { x: (p1.clientX + p2.clientX) / 2, y: (p1.clientY + p2.clientY) / 2 };
         }
-        window.closeLightbox = function() {
-            document.getElementById("lightbox-overlay").style.display = "none";
-        };
-        window.closeModal = function() {
-            document.getElementById("modal-overlay").style.display = "none";
-        };
-        /* PAN & PINCH ZOOM LOGIC */
+        function updateCoordinates(clientX, clientY) {
+            let rect = container.getBoundingClientRect();
+            let mouseX = clientX - rect.left;
+            let mouseY = clientY - rect.top;
+            let localX = (mouseX - viewTransform.x) / viewTransform.scale;
+            let localY = (mouseY - viewTransform.y) / viewTransform.scale;
+            let coordDisplay = document.getElementById("coord-display");
+            let exactCol = localX / gridSize;
+            let rowIdx = Math.floor(localY / gridSize);
+            let preciseColNum = (exactCol + 1).toFixed(2);
+            let rowLabel = getRowLabel(rowIdx);
+            coordDisplay.innerHTML = `Grid: <b>Row ${rowLabel}, Col ${preciseColNum}</b>`;
+        }
+        let initialPinchScale = 1;
+        let initialPinchCenter = { x: 0, y: 0 };
+        let initialTransform = { x: 0, y: 0 };
         container.addEventListener("pointerdown", (e) => {
-            if (e.target.closest("#quick-filter-wrapper") || e.target.closest("#map-legend-panel") || e.target.closest("#guided-tour-banner") || e.target.closest("#offline-status-banner")) return;
-            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            activePointers.set(e.pointerId, e);
             if (activePointers.size === 1) {
                 isPanning = true;
                 container.classList.add("panning");
                 panStart = { x: e.clientX - viewTransform.x, y: e.clientY - viewTransform.y };
             } else if (activePointers.size === 2) {
                 isPanning = false;
-                let pts = Array.from(activePointers.values());
-                initialPinchDistance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                container.classList.remove("panning");
+                let points = Array.from(activePointers.values());
+                initialPinchDistance = getPinchDistance(points[0], points[1]);
+                initialPinchScale = viewTransform.scale;
+                initialPinchCenter = getPinchCenter(points[0], points[1]);
+                initialTransform = { x: viewTransform.x, y: viewTransform.y };
             }
         });
-        window.addEventListener("pointermove", (e) => {
-            if (activePointers.has(e.pointerId)) {
-                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-            }
-            if (activePointers.size === 2 && initialPinchDistance !== null) {
-                let pts = Array.from(activePointers.values());
-                let currentDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-                let midX = (pts[0].x + pts[1].x) / 2;
-                let midY = (pts[0].y + pts[1].y) / 2;
+        container.addEventListener("pointermove", (e) => {
+            if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, e);
+            if (activePointers.size === 1) {
+                updateCoordinates(e.clientX, e.clientY);
+                if (isPanning) {
+                    viewTransform.x = e.clientX - panStart.x;
+                    viewTransform.y = e.clientY - panStart.y;
+                    updateTransformString();
+                }
+            } else if (activePointers.size === 2 && initialPinchDistance) {
+                let points = Array.from(activePointers.values());
+                let currentDistance = getPinchDistance(points[0], points[1]);
+                let currentCenter = getPinchCenter(points[0], points[1]);
+                let scaleFactor = currentDistance / initialPinchDistance;
+                let targetScale = Math.min(Math.max(initialPinchScale * scaleFactor, 0.25), 4.0);
                 let rect = container.getBoundingClientRect();
-                let mouseX = midX - rect.left;
-                let mouseY = midY - rect.top;
-                let worldX = (mouseX - viewTransform.x) / viewTransform.scale;
-                let worldY = (mouseY - viewTransform.y) / viewTransform.scale;
-                let zoomFactor = currentDist / initialPinchDistance;
-                let newScale = Math.min(Math.max(0.25, viewTransform.scale * zoomFactor), 5);
-                viewTransform.x = mouseX - worldX * newScale;
-                viewTransform.y = mouseY - worldY * newScale;
-                viewTransform.scale = newScale;
-                initialPinchDistance = currentDist;
-                updateTransformString();
-            } else if (isPanning && activePointers.size === 1) {
-                viewTransform.x = e.clientX - panStart.x;
-                viewTransform.y = e.clientY - panStart.y;
+                let centerX = initialPinchCenter.x - rect.left;
+                let centerY = initialPinchCenter.y - rect.top;
+                viewTransform.scale = targetScale;
+                viewTransform.x = currentCenter.x - rect.left - (centerX - initialTransform.x) * (targetScale / initialPinchScale);
+                viewTransform.y = currentCenter.y - rect.top - (centerY - initialTransform.y) * (targetScale / initialPinchScale);
                 updateTransformString();
             }
-            const rect = svg.getBoundingClientRect();
-            const mouseX = (e.clientX - rect.left - viewTransform.x) / viewTransform.scale;
-            const mouseY = (e.clientY - rect.top - viewTransform.y) / viewTransform.scale;
-            const col = Math.floor(mouseX / gridSize);
-            const row = Math.floor(mouseY / gridSize);
-            let rowLabel = getRowLabel(row);
-            document.getElementById("coord-display").innerText = `Row: ${rowLabel} | Col: ${col + 1}`;
         });
-        window.addEventListener("pointerup", (e) => {
+        const handlePointerEnd = (e) => {
             activePointers.delete(e.pointerId);
             if (activePointers.size < 2) initialPinchDistance = null;
-            if (activePointers.size === 0) {
+            if (activePointers.size === 0 && isPanning) {
                 isPanning = false;
                 container.classList.remove("panning");
             }
-        });
+        };
+        container.addEventListener("pointerup", handlePointerEnd);
+        container.addEventListener("pointercancel", handlePointerEnd);
+        container.addEventListener("pointerleave", handlePointerEnd);
         container.addEventListener("wheel", (e) => {
             e.preventDefault();
+            let zoomIntensity = 0.1;
+            let oldScale = viewTransform.scale;
+            if (e.deltaY < 0) {
+                viewTransform.scale = Math.min(viewTransform.scale * (1 + zoomIntensity), 4.0);
+            } else {
+                viewTransform.scale = Math.max(viewTransform.scale * (1 - zoomIntensity), 0.25);
+            }
             let rect = container.getBoundingClientRect();
             let mouseX = e.clientX - rect.left;
             let mouseY = e.clientY - rect.top;
-            let worldX = (mouseX - viewTransform.x) / viewTransform.scale;
-            let worldY = (mouseY - viewTransform.y) / viewTransform.scale;
-            let zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
-            let newScale = Math.min(Math.max(0.25, viewTransform.scale * zoomFactor), 5);
-            viewTransform.x = mouseX - worldX * newScale;
-            viewTransform.y = mouseY - worldY * newScale;
-            viewTransform.scale = newScale;
+            viewTransform.x = mouseX - (mouseX - viewTransform.x) * (viewTransform.scale / oldScale);
+            viewTransform.y = mouseY - (mouseY - viewTransform.y) * (viewTransform.scale / oldScale);
             updateTransformString();
         }, { passive: false });
-        // Keyboard Escape Handler for Modals & Legend
+        function openModal(el) {
+            selectedId = el.id;
+            document.getElementById("modalElementId").value = el.id;
+            document.getElementById("modalTitle").innerText = `Details: ${el.name}`;
+            document.getElementById("modalName").value = el.name;
+            currentModalAssetSimTarget = detectSimulatorForElement(el);
+            const pracBtn = document.getElementById("assetPracticeSimBtn");
+            if (pracBtn) {
+                if (currentModalAssetSimTarget) {
+                    pracBtn.style.display = "inline-block";
+                    pracBtn.innerText = currentModalAssetSimTarget.label;
+                } else {
+                    pracBtn.style.display = "none";
+                }
+            }
+            const humanGridEl = document.getElementById("modalGridHuman");
+            if (humanGridEl) {
+                const rLbl = getRowLabel(Math.floor(el.y || 0));
+                const cNum = ((el.x || 0) + 1).toFixed(1);
+                humanGridEl.value = `Row ${rLbl}, Col ${cNum} (${(el.layer || 'ground').replace(/_/g, ' ').toUpperCase()})`;
+            }
+            
+            if (el.type === 'asset') {
+                document.getElementById("modalAssetFields").style.display = "flex";
+                document.getElementById("modalCategory").value = el.category || "General";
+                document.getElementById("modalStatus").value = el.status || "operational";
+                document.getElementById("modalDocLinkContainer").style.display = "block";
+                document.getElementById("modalManualUrl").value = el.manualUrl || "";
+                document.getElementById("modalCoordContainer").style.display = "flex";
+                document.getElementById("modalX").value = el.x;
+                document.getElementById("modalY").value = el.y;
+                document.getElementById("modalPmContainer").style.display = "flex";
+                document.getElementById("modalLastInspect").value = el.lastInspect || "";
+                document.getElementById("modalPmDue").value = el.pmDue || "";
+                document.getElementById("modalRunHours").value = el.runHours || "";
+                document.getElementById("modalPredictiveContainer").style.display = "flex";
+                document.getElementById("modalTemp").value = el.temp || "";
+                document.getElementById("modalVibration").value = el.vibration || "";
+                document.getElementById("modalLube").value = el.lube || "";
+                document.getElementById("modalUtilitiesContainer").style.display = "flex";
+                document.getElementById("modalUtilityDraw").value = el.utilityDraw || "";
+                document.getElementById("modalEstopZone").value = el.estopZone || "";
+                document.getElementById("modalVendorContainer").style.display = "flex";
+                document.getElementById("modalVendorName").value = el.vendorName || "";
+                document.getElementById("modalVendorContact").value = el.vendorContact || "";
+                document.getElementById("modalBomContainer").style.display = "block";
+                document.getElementById("modalTicketsContainer").style.display = "block";
+                renderLotoChecklist(el.lotoSteps || []);
+                renderBomTable(el.spareParts || []);
+                renderTicketsBox(el.workTickets || []);
+            } else {
+                document.getElementById("modalAssetFields").style.display = "none";
+                document.getElementById("modalDocLinkContainer").style.display = "none";
+                document.getElementById("modalCoordContainer").style.display = "none";
+                document.getElementById("modalPmContainer").style.display = "none";
+                document.getElementById("modalPredictiveContainer").style.display = "none";
+                document.getElementById("modalUtilitiesContainer").style.display = "none";
+                document.getElementById("modalVendorContainer").style.display = "none";
+                document.getElementById("modalBomContainer").style.display = "none";
+                document.getElementById("modalTicketsContainer").style.display = "none";
+                renderLotoChecklist([]);
+            }
+            const safetyBox = document.getElementById("modalSafetyCallout");
+            if (safetyBox) {
+                const sHtml = buildSafetyCallout(el);
+                safetyBox.innerHTML = sHtml;
+                safetyBox.style.display = sHtml ? "block" : "none";
+            }
+            const quickCheckBox = document.getElementById("modalNewTechQuickCheck");
+            if (quickCheckBox) {
+                quickCheckBox.innerHTML = buildNewTechQuickCheck(el);
+                quickCheckBox.style.display = "block";
+            }
+            const depContainer = document.getElementById("modalDependencyContainer");
+            const parentInput = document.getElementById("modalParentAsset");
+            const plcInput = document.getElementById("modalPlcNode");
+            const jumpParentBtn = document.getElementById("jumpToParentBtn");
+            if (depContainer && parentInput && plcInput) {
+                if (el.type === 'asset') {
+                    depContainer.style.display = "flex";
+                    const parentEl = resolveParentAsset(el.parentId);
+                    parentInput.value = parentEl ? `${parentEl.name} (ID: ${parentEl.id})` : (el.parentId ? `ID ${el.parentId} (Not Found)` : "None / Standalone");
+                    if (jumpParentBtn) jumpParentBtn.style.display = parentEl ? "inline-block" : "none";
+                    plcInput.value = el.plcNode || "Not specified";
+                } else {
+                    depContainer.style.display = "none";
+                }
+            }
+            renderPhotoGallery(el.photos || []);
+            renderSpreadsheet(el.details || []);
+            document.getElementById("modal-overlay").style.display = "flex";
+        }
+        window.openManualUrl = function() {
+            let url = document.getElementById("modalManualUrl").value.trim();
+            if (!url) {
+                showToast("No manual URL linked to this item.", "warn");
+                return;
+            }
+            window.open(url.startsWith("http") ? url : "https://" + url, "_blank");
+        };
+        function renderLotoChecklist(steps) {
+            let list = document.getElementById("lotoChecklistList");
+            if (!list) return;
+            list.innerHTML = "";
+            if (!steps || steps.length === 0) {
+                list.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:10px;">No specific LOTO sequence mapped.</span>`;
+                return;
+            }
+            steps.forEach(s => {
+                let div = document.createElement("div");
+                div.className = "loto-step";
+                div.innerHTML = `<span style="color:#10b981; font-weight:bold;">[${s.done ? '✓' : ' '}]</span> <span style="${s.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'} flex:1;">${s.step}</span>`;
+                list.appendChild(div);
+            });
+        }
+        function renderBomTable(parts) {
+            let tbody = document.getElementById("bomBody");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            if (!parts || parts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#64748b; font-style:italic; text-align:center;">No spare parts mapped</td></tr>`;
+                return;
+            }
+            parts.forEach(p => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `<td>${p.partName || ''}</td><td>${p.partNum || ''}</td><td>${p.binLoc || ''}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        function renderTicketsBox(tickets) {
+            let box = document.getElementById("ticketsBox");
+            if (!box) return;
+            box.innerHTML = "";
+            if (!tickets || tickets.length === 0) {
+                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No open breakdown tickets.</span>`;
+                return;
+            }
+            tickets.forEach(t => {
+                let div = document.createElement("div");
+                div.className = "note-entry";
+                div.innerHTML = `<span class="note-timestamp">[${t.time}] ${t.priority}:</span> ${t.desc}`;
+                box.appendChild(div);
+            });
+        }
+        function renderPhotoGallery(photos) {
+            let gallery = document.getElementById("modalPhotoGallery");
+            gallery.innerHTML = "";
+            if (!photos || photos.length === 0) {
+                gallery.innerHTML = `<span style="color:#64748b; font-size:10px; font-style:italic;">No photos attached to this location.</span>`;
+                return;
+            }
+            photos.forEach(photo => {
+                let containerDiv = document.createElement("div");
+                containerDiv.className = "photo-thumb-container";
+                let img = document.createElement("img");
+                img.src = photo.data;
+                img.title = photo.name;
+                img.onclick = () => openLightbox(photo.data, photo.name);
+                containerDiv.appendChild(img);
+                gallery.appendChild(containerDiv);
+            });
+        }
+        function renderSpreadsheet(details) {
+            let tbody = document.getElementById("spreadsheetBody");
+            tbody.innerHTML = "";
+            if (!details || details.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; font-style:italic; text-align:center;">No custom spreadsheet records</td></tr>`;
+                return;
+            }
+            details.forEach(row => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `<td>${row.param || ''}</td><td>${row.val || ''}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        window.openLightbox = function(dataUrl, caption) {
+            document.getElementById("lightboxImage").src = dataUrl;
+            document.getElementById("lightboxCaption").innerText = caption;
+            document.getElementById("lightbox-overlay").style.display = "flex";
+        };
+        window.closeLightbox = function() {
+            document.getElementById("lightbox-overlay").style.display = "none";
+        };
+        window.closeModal = function() {
+            document.getElementById("modal-overlay").style.display = "none";
+            selectedId = null;
+        };
         window.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
-                closeLightbox();
                 closeModal();
+                closeLightbox();
                 closeElectricalTrainingModal();
                 closeEquipmentSimModal();
                 closeAdditionalSimsModal();
                 closeShiftManagerModal();
                 closeARModal();
                 closeScannerModal();
-                const legend = document.getElementById("map-legend-panel");
-                if (legend) legend.style.display = "none";
             }
         });
-        // Initialize App
-        syncAerialInputsFromState();
+        initAerialPhotoControls();
+        loadFromLocalCache();
         loadFromFirebase();
     </script>
 </body>
