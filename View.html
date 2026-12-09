@@ -63,18 +63,7 @@
             cursor: pointer;
             width: auto;
         }
-        @media (max-width: 768px) {
-            body { flex-direction: column; }
-            #mobile-nav-toggle { display: flex; }
-            #sidebar { 
-                width: 100%; 
-                max-height: 50vh; 
-                border-right: none; 
-                border-bottom: 1px solid #1f2d3d;
-                box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-            }
-            #sidebar.collapsed { display: none; }
-                            #offline-status-banner {
+        #offline-status-banner {
             display: none;
             position: absolute;
             top: 46px;
@@ -103,7 +92,17 @@
             border: none;
             border-radius: 4px;
         }
-        #canvas-container { height: 100%; flex-grow: 1; }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            #mobile-nav-toggle { display: flex; }
+            #sidebar {
+                width: 100%;
+                max-height: 50vh;
+                border-right: none;
+                border-bottom: 1px solid #1f2d3d;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            }
+            #sidebar.collapsed { display: none; }
         }
         h2, h3, h4 { margin: 0 0 5px 0; color: #38bdf8; font-size: 15px; }
         h4 { color: #f59e0b; font-size: 12px; margin-top: 8px; border-bottom: 1px solid #1f2d3d; padding-bottom: 2px; }
@@ -220,7 +219,10 @@
             font-family: monospace;
         }
         #canvas-container {
-            flex-grow: 1;
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
             position: relative;
             background-color: #070d14;
             overflow: hidden;
@@ -633,7 +635,6 @@
     </div>
     <div id="sidebar" class="collapsed">
         <h2>Facility Viewer (View Only)</h2>
-        
         <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <label>🔍 Asset Search / QR Scanner</label>
@@ -660,7 +661,6 @@
             <span class="status-chip"><span style="color:#ef4444;">●</span> Down: <span id="statDownCount">0</span></span>
             <span class="status-chip">📦 Parts: <span id="statPartsCount">0</span></span>
         </div>
-        
         <!-- MAP OVERLAY TOGGLES -->
         <div style="display:flex; flex-direction:column; gap:4px;">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -858,7 +858,7 @@
                 <button class="filter-pill" id="tourToggleBtn" onclick="startGuidedFloorTour()" style="border-color:#10b981; color:#34d399;">🧭 New Tech Tour</button>
             </div>
         </div>
-                <!-- OFFLINE / RECONNECT BANNER -->
+        <!-- OFFLINE / RECONNECT BANNER -->
         <div id="offline-status-banner">
             <span id="offlineBannerText">⚠️ Offline — Showing cached layout</span>
             <button onclick="reconnectLiveSync()">↻ Retry Live Sync</button>
@@ -886,7 +886,7 @@
                 <strong id="tourStepTitle" style="color:#38bdf8; font-size:12px; flex:1;">Locate Main Water Shutoffs</strong>
                 <button onclick="stopGuidedFloorTour()" style="width:auto; min-height:auto; padding:2px 8px; font-size:10px; background:#334155; color:#e2e8f0; margin:0;">✕ End Tour</button>
             </div>
-            <div id="tourStepDesc" style="color:#e2e8f0; font-size:11px; line-height:1.4; margin-bottom:6px;"></div>
+            <div id="tourStepDesc" style="color:#e0e1dd; font-size:11px; line-height:1.4; margin-bottom:6px;"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <span id="tourStepCountInfo" style="color:#94a3b8; font-size:10px;"></span>
                 <div style="display:flex; gap:6px;">
@@ -1049,7 +1049,6 @@
                             <h4 style="color: #38bdf8; margin: 0;">📟 Fluke-Style Digital Multimeter</h4>
                             <button onclick="clearProbes()" style="width: auto; font-size: 10px; padding: 2px 8px; background: #334155; color: #e2e8f0; margin: 0;">Clear Leads</button>
                         </div>
-                        
                         <div style="background: #000; border: 2px solid #38bdf8; border-radius: 6px; padding: 8px; text-align: center; margin-bottom: 8px;">
                             <div style="font-size: 9px; color: #94a3b8; text-transform: uppercase;">Digital Multimeter Reading</div>
                             <div id="meterDisplayValue" style="font-family: monospace; font-size: 24px; color: #10b981; font-weight: bold;">0.00 VDC</div>
@@ -1314,7 +1313,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        
+
         const firebaseConfig = {
             apiKey: "AIzaSyCrKAut8_5nHWTWtYqZZr5HOENGd8mqZxE",
             authDomain: "imi1-interactive-map-8d929.firebaseapp.com",
@@ -1326,15 +1325,15 @@
         };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-        
+
         const gridSize = 25;
         const minCol = -8;
         const maxCol = 38;
         const minRow = -6;
         const maxRow = 20;
-        const buildingCols = 30; 
-        const buildingRows = 13; 
-        let currentLayer = 'ground'; 
+        const buildingCols = 30;
+        const buildingRows = 13;
+        let currentLayer = 'ground';
         let currentTab = 'info';
         let searchQuery = '';
         let searchDebounceTimer = null;
@@ -1450,8 +1449,7 @@
                 symptoms: "Operators report the main infeed conveyor will not start when pressing Start PB-2. The cabinet main disconnect is ON and the 24VDC power supply green status LED is illuminated.",
                 explanation: "Voltage is 24.00 VDC on the line side of FU-1 (Terminal 1) and 0.00 VDC on the load side (Terminal 2), with a 24.00 VDC drop directly across FU-1—confirming an open control fuse.",
                 correctAnswer: "open_fuse",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)
-Spec: Normal M1 Coil = 120 Ω | Fuse FU-1 = < 0.5 Ω`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)\nSpec: Normal M1 Coil = 120 Ω | Fuse FU-1 = < 0.5 Ω`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
                     { id: "FU1_IN", name: "Fuse FU-1 Line (T1)", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
@@ -1475,8 +1473,7 @@ Spec: Normal M1 Coil = 120 Ω | Fuse FU-1 = < 0.5 Ω`,
                 symptoms: "The HMI shows a valid run command and the operator holds Start PB-2, yet the motor starter never pulls in. Cabinet power LEDs are lit and no breaker has tripped.",
                 explanation: "Full 24.00 VDC reaches Contactor Coil M1 terminal A1 while A2 sits at 0.00 VDC, and resistance across A1–A2 reads O.L (Open)—confirming an open contactor coil.",
                 correctAnswer: "failed_relay",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)
-Spec: Normal M1 Coil = 120 Ω`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)\nSpec: Normal M1 Coil = 120 Ω`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
                     { id: "FU1_OUT", name: "Fuse FU-1 Load (T2)", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
@@ -1499,8 +1496,7 @@ Spec: Normal M1 Coil = 120 Ω`,
                 symptoms: "During peak sortation, Contactor M1 chatters audibly and drops out mid-run, then allows a restart a few seconds later. Supply output at the PSU measures steady.",
                 explanation: "There is a 15.50 VDC voltage drop across Terminal Block TB2 (24.0V in vs. 8.5V out), starving Coil M1 of pull-in/hold voltage due to a loose/oxidized terminal.",
                 correctAnswer: "high_res_wire",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- [Terminal Block TB2] --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)
-Spec: M1 Minimum Hold Voltage = 18.0 VDC`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- [Terminal Block TB2] --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)\nSpec: M1 Minimum Hold Voltage = 18.0 VDC`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 340.0 },
                     { id: "FU1_OUT", name: "Fuse FU-1 Load (T2)", vdc: 24.0, vac: 0.0, ohmToCom: 339.8 },
@@ -1521,8 +1517,7 @@ Spec: M1 Minimum Hold Voltage = 18.0 VDC`,
                 symptoms: "The safety relay refuses to reset after a jam clear. Techs verified all E-Stop mushroom heads on the zone are pulled out and the reset button clicks normally.",
                 explanation: "24.00 VDC is present at E-Stop PB-1 Terminal 1 but 0.00 VDC exits Terminal 2 (and Ω across T1–T2 is O.L), indicating an internal open NC contact block on PB-1.",
                 correctAnswer: "open_estop",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1 N.C.) --- (Safety Relay S11/S12) --- 0VDC (COM)
-Spec: Pulled E-Stop NC Contact = < 0.5 Ω`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1 N.C.) --- (Safety Relay S11/S12) --- 0VDC (COM)\nSpec: Pulled E-Stop NC Contact = < 0.5 Ω`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
                     { id: "FU1_OUT", name: "Fuse FU-1 Load (T2)", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
@@ -1543,8 +1538,7 @@ Spec: Pulled E-Stop NC Contact = < 0.5 Ω`,
                 symptoms: "The line idles normally, but every time the sorter fires Diverter Arm #1, the 24VDC power supply enters overcurrent foldback (red LED) and control voltage collapses.",
                 explanation: "Resistance across Diverter Solenoid SOL-1 measures 0.3 Ω instead of the nominal 28 Ω coil resistance—indicating a dead short in the solenoid winding.",
                 correctAnswer: "shorted_coil",
-                schematic: `+24VDC [PSU +] --- (Fuse FU-5 5A) --- (PLC Out O:0/1) --- [Diverter Solenoid SOL-1] --- 0VDC (COM)
-Spec: Normal SOL-1 Coil Resistance = 28.0 Ω (0.85 A)`,
+                schematic: `+24VDC [PSU +] --- (Fuse FU-5 5A) --- (PLC Out O:0/1) --- [Diverter Solenoid SOL-1] --- 0VDC (COM)\nSpec: Normal SOL-1 Coil Resistance = 28.0 Ω (0.85 A)`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output (Faulted)", vdc: 2.1, vac: 0.0, ohmToCom: 0.4 },
                     { id: "FU5_OUT", name: "Fuse FU-5 Load Side", vdc: 2.1, vac: 0.0, ohmToCom: 0.4 },
@@ -1564,8 +1558,7 @@ Spec: Normal SOL-1 Coil Resistance = 28.0 Ω (0.85 A)`,
                 symptoms: "Totes are stacking up in front of Photoeye PE-01. The sensor's green power LED is on and its amber target LED lights up when blocked, but the PLC input card LED stays dark.",
                 explanation: "PE-01 receives +24.00 VDC on Pin 1 (Brown), yet Pin 4 (Black) outputs only 0.20 VDC when blocked—confirming a blown PNP output transistor inside PE-01.",
                 correctAnswer: "failed_sensor",
-                schematic: `+24VDC (Brown) --- [PNP Photoeye PE-01] --- (Black Signal) --- [PLC Input I:0/4] --- 0VDC (Blue)
-Spec: PNP Blocked Output = +24.0 VDC`,
+                schematic: `+24VDC (Brown) --- [PNP Photoeye PE-01] --- (Black Signal) --- [PLC Input I:0/4] --- 0VDC (Blue)\nSpec: PNP Blocked Output = +24.0 VDC`,
                 points: [
                     { id: "PE_BROWN", name: "Sensor Pin 1 (Brown +24V)", vdc: 24.0, vac: 0.0, ohmToCom: 2400.0 },
                     { id: "PE_BLUE", name: "Sensor Pin 3 (Blue 0V COM)", vdc: 0.0, vac: 0.0, ohmToCom: 0.0 },
@@ -1583,8 +1576,7 @@ Spec: PNP Blocked Output = +24.0 VDC`,
                 symptoms: "The dock leveler hydraulic pump motor hums loudly and trips its thermal overload after 4 seconds. Switch multimeter to VAC to check incoming 3-phase power.",
                 explanation: "Line-to-line voltage shows 480 VAC across L1–L3, but 0 VAC across L1–L2 and L2–L3 (with 480 VAC dropped across Fuse FU-L2)—confirming a single-phased condition from a blown L2 fuse.",
                 correctAnswer: "blown_l2_fuse",
-                schematic: `480VAC 3Ø Supply [L1, L2, L3] --- [Fuses FU-L1, FU-L2, FU-L3] --- [Contactor M2] --- [3Ø Motor]
-Spec: Nominal Phase-to-Phase = 480 VAC | Phase-to-Ground = 277 VAC`,
+                schematic: `480VAC 3Ø Supply [L1, L2, L3] --- [Fuses FU-L1, FU-L2, FU-L3] --- [Contactor M2] --- [3Ø Motor]\nSpec: Nominal Phase-to-Phase = 480 VAC | Phase-to-Ground = 277 VAC`,
                 points: [
                     { id: "L1_IN", name: "Line L1 (Disconnect Line)", vac: 277.0, vdc: 0.0, phase: 0 },
                     { id: "L2_IN", name: "Line L2 (Disconnect Line)", vac: 277.0, vdc: 0.0, phase: 120 },
@@ -1606,8 +1598,7 @@ Spec: Nominal Phase-to-Phase = 480 VAC | Phase-to-Ground = 277 VAC`,
                 symptoms: "The PowerFlex VFD immediately trips on 'F013 Ground Fault / Overcurrent' the instant a start command is issued. Power is locked out (LOTO verified) for static winding checks.",
                 explanation: "Motor Phase W (T3) measures 0.2 Ω directly to Motor Frame Ground, while U–V measures normal winding resistance (4.2 Ω)—confirming a shorted-to-ground stator winding.",
                 correctAnswer: "vfd_igbt_short",
-                schematic: `VFD Output [U/T1, V/T2, W/T3] ===> [3-Phase Inverter Duty Gearmotor] + [Frame Ground]
-Spec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
+                schematic: `VFD Output [U/T1, V/T2, W/T3] ===> [3-Phase Inverter Duty Gearmotor] + [Frame Ground]\nSpec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
                 points: [
                     { id: "T1_U", name: "Motor Lead T1 (Phase U)", vdc: 0.0, vac: 0.0, ohmToCom: 4.4 },
                     { id: "T2_V", name: "Motor Lead T2 (Phase V)", vdc: 0.0, vac: 0.0, ohmToCom: 4.4 },
@@ -1628,7 +1619,7 @@ Spec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
         let isPanning = false;
         let panStart = { x: 0, y: 0 };
         let viewTransform = { x: 250, y: 180, scale: 0.9 };
-        
+
         let activePointers = new Map();
         let initialPinchDistance = null;
         let itemTapState = { pointerId: null, startX: 0, startY: 0, moved: false };
@@ -1638,6 +1629,7 @@ Spec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
         const syncStatus = document.getElementById("sync-status");
         window.toggleSidebar = function() {
             document.getElementById("sidebar").classList.toggle("collapsed");
+            scheduleRender();
         };
         /* SIMULATOR FUNCTIONS */
         window.openElectricalTrainingModal = function() {
@@ -1765,23 +1757,14 @@ Spec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
                 }
             }
         }
-        
+
         window.copyWorkOrderSummary = function() {
             const sel = document.getElementById("simScenarioSelect");
             const woTitle = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "Work Order";
             const sym = document.getElementById("scenarioSymptomText")?.innerText || "";
             const sch = document.getElementById("schematicDiagramBox")?.innerText || "";
             const fb = document.getElementById("diagnosisFeedback")?.innerText || "";
-            const text = `${woTitle}
-
-Symptoms:
-${sym}
-
-Schematic & Specs:
-${sch}` + (fb ? `
-
-Diagnosis:
-${fb}` : "");
+            const text = `${woTitle}\nSymptoms: ${sym}\nSchematic & Specs: ${sch}` + (fb ? `\nDiagnosis: ${fb}` : "");
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).catch(() => {});
             }
@@ -1825,8 +1808,7 @@ ${fb}` : "");
                         { label: 'Verify Zone 4 Photoeye reflector alignment', result: 'Reflector clean and aligned; PE-Z4 switches cleanly between 0V (clear) and 24V (blocked).' },
                         { label: 'Check Conveyor Control Card DIP switches', result: 'DIP switches set to ZPA (Zero Pressure Accumulation) Singulation mode, matching adjacent zones.' }
                     ],
-                    schematic: `[Zone 3 Card] <--- (M8 ZPA Signal Jumper) --- [Zone 4 Card] <--- [PE-Z4 Retro-Reflective]
-Spec: ZPA Upstream Signal = +24VDC when downstream zone occupied | MDR Nominal = 0.8–1.8 A`,
+                    schematic: `[Zone 3 Card] <--- (M8 ZPA Signal Jumper) --- [Zone 4 Card] <--- [PE-Z4 Retro-Reflective]\nSpec: ZPA Upstream Signal = +24VDC when downstream zone occupied | MDR Nominal = 0.8–1.8 A`,
                     options: [
                         { value: 'zpa_jumper', text: 'Damaged / Unseated Inter-Zone ZPA Communication Jumper (Z4 to Z3)' },
                         { value: 'mdr_burnout', text: 'Burned Out Zone 4 Motor Driven Roller (MDR)' },
@@ -1852,8 +1834,7 @@ Spec: ZPA Upstream Signal = +24VDC when downstream zone occupied | MDR Nominal =
                         { label: 'Check lacing splice squareness', result: 'Alligator mechanical lace is square within 1/16" across belt width.' },
                         { label: 'Verify drive gearbox oil sight glass & mounting bolts', result: 'Oil level at mid-sightglass, clear amber; torque marks intact.' }
                     ],
-                    schematic: `[Head Drive Pulley] ===> Belt Travel ===> [Snubber] ===> [Take-Up Pulley (L/R Jackscrews)]
-Rule of Thumb: Belt moves toward the LOOSE (slack) side or the roller end it contacts FIRST.`,
+                    schematic: `[Head Drive Pulley] ===> Belt Travel ===> [Snubber] ===> [Take-Up Pulley (L/R Jackscrews)]\nRule of Thumb: Belt moves toward the LOOSE (slack) side or the roller end it contacts FIRST.`,
                     options: [
                         { value: 'uneven_takeup', text: 'Loose Left Take-Up Jackscrew Causing Uneven Belt Tension / Skew' },
                         { value: 'gearbox_seized', text: 'Seized Head Drive Gearbox Bearing' },
@@ -1879,8 +1860,7 @@ Rule of Thumb: Belt moves toward the LOOSE (slack) side or the roller end it con
                         { label: 'Test electromagnetic holding brake release', result: 'Brake coil receives 24.1 VDC and releases cleanly with zero drag.' },
                         { label: 'Inspect mast guide rollers', result: 'Guide rollers spin freely with no flat spots or rail scoring.' }
                     ],
-                    schematic: `[Hoist Servo + Brake] ---> [Toothed Drive Pulley] ===> [Carriage] <--- [Optical Mast Laser]
-Spec: Max Encoder-to-Laser Deviation = ±5 mm | Belt Deflection = 0.25"–0.40"`,
+                    schematic: `[Hoist Servo + Brake] ---> [Toothed Drive Pulley] ===> [Carriage] <--- [Optical Mast Laser]\nSpec: Max Encoder-to-Laser Deviation = ±5 mm | Belt Deflection = 0.25"–0.40"`,
                     options: [
                         { value: 'worn_hoist_belt', text: 'Worn / Slack Hoist Timing Belt Skipping Teeth Under Load' },
                         { value: 'dragging_brake', text: '24VDC Holding Brake Failing to Release' },
@@ -1908,8 +1888,7 @@ Spec: Max Encoder-to-Laser Deviation = ±5 mm | Belt Deflection = 0.25"–0.40"`
                         { label: 'Verify Chute 14 full-chute sensor & deflector', result: 'Other iBOTs discharge into Chute 14 with zero errors.' },
                         { label: 'Check iBOT #07 supercapacitor charge & wheel encoders', result: 'Capacitor bank holds 47.8 VDC; drive wheels and steering encoders calibrate normally.' }
                     ],
-                    schematic: `[iBOT Onboard Controller] ---> [24V Cross-Belt Discharge Motor] ===> [Top Conveyor Belt] ---> [Chute 14]
-Spec: Supercap Nominal = 48 VDC | Discharge Belt Speed = 1.8 m/s`,
+                    schematic: `[iBOT Onboard Controller] ---> [24V Cross-Belt Discharge Motor] ===> [Top Conveyor Belt] ---> [Chute 14]\nSpec: Supercap Nominal = 48 VDC | Discharge Belt Speed = 1.8 m/s`,
                     options: [
                         { value: 'ibot_discharge_motor', text: 'Failed Onboard Cross-Belt Discharge Motor on iBOT #07' },
                         { value: 'chute_14_full', text: 'Blocked Chute 14 Full-Chute Photoeye' },
@@ -1935,8 +1914,7 @@ Spec: Supercap Nominal = 48 VDC | Discharge Belt Speed = 1.8 m/s`,
                         { label: 'Test Induction Photoeye PE-IND2 response time', result: 'Sensor triggers within 2 ms with clean square-wave output.' },
                         { label: 'Check pneumatic pinch roller pressure', result: 'Regulator reads 65 PSI; pinch rollers engage smoothly.' }
                     ],
-                    schematic: `[Induct Belt 1: 120 FPM] ---> [Gap Belt 2: Spec 210 FPM] ---> [PE-IND2] ---> [UIS iBOT Load]
-Spec: Minimum Package Gap = 14 inches | Belt 2 Ratio = 1.75x Belt 1`,
+                    schematic: `[Induct Belt 1: 120 FPM] ---> [Gap Belt 2: Spec 210 FPM] ---> [PE-IND2] ---> [UIS iBOT Load]\nSpec: Minimum Package Gap = 14 inches | Belt 2 Ratio = 1.75x Belt 1`,
                     options: [
                         { value: 'sheared_pulley_key', text: 'Sheared Drive Pulley Key on Gap Belt 2 Causing Speed Loss' },
                         { value: 'slow_photoeye', text: 'Delayed Response on Induction Photoeye PE-IND2' },
@@ -1964,8 +1942,7 @@ Spec: Minimum Package Gap = 14 inches | Belt 2 Ratio = 1.75x Belt 1`,
                         { label: 'Check trailer Rear Impact Guard (RIG) bar contact', result: 'Trailer ICC bar is tight against the restraint housing; RIG sensor switch is made.' },
                         { label: 'Verify hydraulic fluid level in power pack', result: 'Reservoir full with clean ISO 32 hydraulic oil.' }
                     ],
-                    schematic: `[Trailer RIG Bar] ---> [Hydraulic Hook Cylinder] ---> [Hook Extended Limit LS-2] ---> [Green Interior Light]
-Fault Logic: If LS-2 is not made within 6 sec of Engage command, hook retracts & flashes Red/Green.`,
+                    schematic: `[Trailer RIG Bar] ---> [Hydraulic Hook Cylinder] ---> [Hook Extended Limit LS-2] ---> [Green Interior Light]\nFault Logic: If LS-2 is not made within 6 sec of Engage command, hook retracts & flashes Red/Green.`,
                     options: [
                         { value: 'pit_debris_ls2', text: 'Debris Obstructing Restraint Carriage Travel Before Limit Switch LS-2' },
                         { value: 'bad_rig_sensor', text: 'Failed Trailer RIG Presence Sensor' },
@@ -1991,8 +1968,7 @@ Fault Logic: If LS-2 is not made within 6 sec of Engage command, hook retracts &
                         { label: 'Test bottom sensing edge air switch / coil cord', result: 'Continuity across bottom edge switch is normal until compressed.' },
                         { label: 'Check operator limit cams', result: 'Open and close limit cams are tight on the threaded shaft.' }
                     ],
-                    schematic: `[Door Controller] <--- [Thru-Beam Photo-Eye] + [Bottom Sensing Edge] ---> [3Ø Door Operator]
-Safety Spec: Any interruption of safety beam during close cycle commands immediate full reversal.`,
+                    schematic: `[Door Controller] <--- [Thru-Beam Photo-Eye] + [Bottom Sensing Edge] ---> [3Ø Door Operator]\nSafety Spec: Any interruption of safety beam during close cycle commands immediate full reversal.`,
                     options: [
                         { value: 'misaligned_door_pe', text: 'Knocked / Misaligned Track Safety Photo-Eye Sensor' },
                         { value: 'broken_torsion_spring', text: 'Broken Overhead Torsion Spring' },
@@ -2020,8 +1996,7 @@ Safety Spec: Any interruption of safety beam during close cycle commands immedia
                         { label: 'Measure condenser fan motor winding resistance', result: 'Motor windings measure normal resistance (14.2 Ω) with infinite resistance to ground.' },
                         { label: 'Inspect condenser coil fins', result: 'Coil fins are clean and clear of cottonwood/debris.' }
                     ],
-                    schematic: `[240/480V Contactor] ---> [45+5 µF Dual-Run Capacitor (C / HERM / FAN)] ---> [Condenser Fan + Compressor]
-Spec: Capacitor Tolerance = ±6% of nameplate µF`,
+                    schematic: `[240/480V Contactor] ---> [45+5 µF Dual-Run Capacitor (C / HERM / FAN)] ---> [Condenser Fan + Compressor]\nSpec: Capacitor Tolerance = ±6% of nameplate µF`,
                     options: [
                         { value: 'bad_dual_cap', text: 'Failed Fan Section on Dual-Run Capacitor (0.4 µF vs 5 µF)' },
                         { value: 'seized_fan_motor', text: 'Seized Condenser Fan Motor Bearings' },
@@ -2046,8 +2021,7 @@ Spec: Capacitor Tolerance = ±6% of nameplate µF`,
                         { label: 'Verify pressure gauges above and below check valve', result: 'System pressure is steady at 92 PSI with no leaks.' },
                         { label: 'Confirm Fire Pump controller is in AUTO', result: 'Fire pump controller selector is in AUTO with normal power.' }
                     ],
-                    schematic: `[Main Water Supply] ---> [OS&Y Gate Valve + Tamper Switch] ---> [Alarm Check Valve] ---> [Sprinkler Grid]
-Note: Any partial closure of an OS&Y valve triggers an immediate FACP Supervisory signal.`,
+                    schematic: `[Main Water Supply] ---> [OS&Y Gate Valve + Tamper Switch] ---> [Alarm Check Valve] ---> [Sprinkler Grid]\nNote: Any partial closure of an OS&Y valve triggers an immediate FACP Supervisory signal.`,
                     options: [
                         { value: 'osy_partially_closed', text: 'Partially Closed OS&Y Gate Valve Tripping Supervisory Tamper Switch' },
                         { value: 'broken_sprinkler_head', text: 'Active Waterflow from Burst Sprinkler Head' },
@@ -2075,8 +2049,7 @@ Note: Any partial closure of an OS&Y valve triggers an immediate FACP Supervisor
                         { label: 'Inspect push-to-connect air lines for kinks or hiss leaks', result: '6mm/8mm polyurethane tubing shows no pinholes, kinks, or fitting blow-by.' },
                         { label: 'Verify LOTO stored-energy dump valve operation', result: 'Main supply isolation ball valve is open; dump exhaust is closed.' }
                     ],
-                    schematic: `[88 PSI Header] ---> [Shutoff + FRL (Spec 75 PSI)] ---> [24VDC 5/2 Solenoid] ---> [Double-Acting Cylinder]
-New Tech Note: Always bleed trapped pneumatic pressure after LOTO before disconnecting lines/fittings.`,
+                    schematic: `[88 PSI Header] ---> [Shutoff + FRL (Spec 75 PSI)] ---> [24VDC 5/2 Solenoid] ---> [Double-Acting Cylinder]\nNew Tech Note: Always bleed trapped pneumatic pressure after LOTO before disconnecting lines/fittings.`,
                     options: [
                         { value: 'low_frl_pressure', text: 'Low Downstream FRL Regulator Pressure (42 PSI vs. 75 PSI Spec)' },
                         { value: 'dead_solenoid_coil', text: 'De-energized / Open 24VDC Solenoid Coil' },
@@ -2101,8 +2074,7 @@ New Tech Note: Always bleed trapped pneumatic pressure after LOTO before disconn
                         { label: 'Verify PNP vs. NPN wiring & 24VDC common reference', result: 'PNP sensor wired properly (Pin 1 +24V, Pin 3 0V, Pin 4 Signal In).' },
                         { label: 'Check photoeye lens for dust/debris', result: 'Optical lens and reflector are clean.' }
                     ],
-                    schematic: `[PNP Sensor (Brown +24V / Blue 0V / Black Out)] --- (M12 Cordset) ---> [Remote I/O Input Port 3]
-New Tech Tip: Check cable continuity while flexing near moving guards/frames before replacing sensors.`,
+                    schematic: `[PNP Sensor (Brown +24V / Blue 0V / Black Out)] --- (M12 Cordset) ---> [Remote I/O Input Port 3]\nNew Tech Tip: Check cable continuity while flexing near moving guards/frames before replacing sensors.`,
                     options: [
                         { value: 'loose_m12_intermittent', text: 'Loose / Abraded M12 Sensor Cordset Causing Intermittent I/O Flicker' },
                         { value: 'plc_cpu_fault', text: 'Main PLC Processor Overheating / Faulting' },
@@ -2245,15 +2217,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (!scen) return;
             const logText = document.getElementById('eqSimDiagnosticLog')?.innerText || '';
             const fbText = document.getElementById('eqSimFeedback')?.innerText || '';
-            const text = `${scen.title}
-Symptoms:
-${scen.symptoms}
-Subsystem & Specs:
-${scen.schematic}
-Field Findings:
-${logText}` + (fbText ? `
-Diagnosis:
-${fbText}` : '');
+            const text = `${scen.title}\nSymptoms: ${scen.symptoms}\nSubsystem & Specs: ${scen.schematic}\nField Findings: ${logText}` + (fbText ? `\nDiagnosis: ${fbText}` : "");
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).catch(() => {});
             }
@@ -2324,7 +2288,7 @@ ${fbText}` : '');
                 openEquipmentSimModal(target.track);
             }
         };
-        /* ADDITIONAL SIMULATORS HUB DATA & FUNCTIONS */
+        /* ADDITIONAL TRAINING SIMULATORS HUB DATA & FUNCTIONS */
         let activeAddSimFilter = 'all';
         const additionalSimulatorCatalog = [
             {
@@ -2450,8 +2414,7 @@ ${fbText}` : '');
                 .filter(i => i.url)
                 .map(i => `${i.title}: ${i.url}`);
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(lines.join('
-')).catch(() => {});
+                navigator.clipboard.writeText(lines.join('\n')).catch(() => {});
             }
         };
         /* NON-BLOCKING TOAST NOTIFICATIONS */
@@ -2533,7 +2496,7 @@ ${fbText}` : '');
             renderShiftLogs('ops', document.getElementById('shiftFilterSelect').value);
             renderShiftLogs('safety', document.getElementById('safetyFilterSelect').value);
             renderShiftLogs('tom', document.getElementById('tomFilterSelect').value);
-            render();
+            scheduleRender();
         }
         /* OFFLINE BANNER & LIVE RECONNECT */
         let isOfflineMode = false;
@@ -2957,8 +2920,7 @@ ${fbText}` : '');
             let logs = cat === 'safety' ? safetyLogs : (cat === 'tom' ? tomLogs : (cat === 'tech' ? techLogs : shiftLogs));
             let csvRows = [["Timestamp", "Shift", "Note / Handover Entry"]];
             logs.forEach(l => csvRows.push([`"${l.time}"`, `"${l.shift}"`, `"${(l.note || '').replace(/"/g, '""')}"`]));
-            let csvString = csvRows.map(row => row.join(",")).join("
-");
+            let csvString = csvRows.map(row => row.join(",")).join("\n");
             let blob = new Blob([csvString], { type: "text/csv" });
             let url = URL.createObjectURL(blob);
             let a = document.createElement("a");
@@ -3038,7 +3000,7 @@ ${fbText}` : '');
                 btn.classList.toggle('active', btn.dataset.filter === filterType);
             });
             updateActiveFilterBadge();
-            render();
+            scheduleRender();
         };
         window.openARModal = function() {
             document.getElementById("ar-modal-overlay").style.display = "flex";
@@ -3109,10 +3071,12 @@ ${fbText}` : '');
             const pt = getElementWorldCenter(el);
             if (!pt) return;
             const rect = container.getBoundingClientRect();
+            const safeW = rect.width > 0 ? rect.width : window.innerWidth;
+            const safeH = rect.height > 0 ? rect.height : window.innerHeight;
             viewTransform.scale = Math.max(viewTransform.scale, targetMinScale);
-            viewTransform.x = Math.round(rect.width / 2 - pt.x * viewTransform.scale);
-            viewTransform.y = Math.round(rect.height / 2 - pt.y * viewTransform.scale);
-            render();
+            viewTransform.x = Math.round(safeW / 2 - pt.x * viewTransform.scale);
+            viewTransform.y = Math.round(safeH / 2 - pt.y * viewTransform.scale);
+            scheduleRender();
         }
         window.focusNextSearchMatch = function() {
             if (!currentSearchMatches || currentSearchMatches.length === 0) return;
@@ -3130,7 +3094,7 @@ ${fbText}` : '');
             const focusBtn = document.getElementById("focusMatchBtn");
             if (clearBtn) clearBtn.style.display = searchQuery ? "inline-block" : "none";
             if (focusBtn) focusBtn.style.display = searchQuery ? "inline-block" : "none";
-            render();
+            scheduleRender();
             if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
             if (searchQuery) {
                 searchDebounceTimer = setTimeout(() => {
@@ -3152,19 +3116,21 @@ ${fbText}` : '');
             if (focusBtn) focusBtn.style.display = "none";
             const countEl = document.getElementById("searchMatchCount");
             if (countEl) countEl.innerText = "";
-            render();
+            scheduleRender();
         };
         window.resetMapView = function() {
             const rect = container.getBoundingClientRect();
+            const safeW = rect.width > 0 ? rect.width : window.innerWidth;
+            const safeH = rect.height > 0 ? rect.height : window.innerHeight;
             const targetW = buildingCols * gridSize;
             const targetH = buildingRows * gridSize;
-            const scaleX = (rect.width * 0.78) / targetW;
-            const scaleY = (rect.height * 0.75) / targetH;
+            const scaleX = (safeW * 0.78) / targetW;
+            const scaleY = (safeH * 0.75) / targetH;
             const fitScale = Math.min(Math.max(Math.min(scaleX, scaleY), 0.35), 1.6);
             viewTransform.scale = Number(fitScale.toFixed(2));
-            viewTransform.x = Math.round((rect.width - targetW * viewTransform.scale) / 2);
-            viewTransform.y = Math.round((rect.height - targetH * viewTransform.scale) / 2);
-            render();
+            viewTransform.x = Math.round((safeW - targetW * viewTransform.scale) / 2);
+            viewTransform.y = Math.round((safeH - targetH * viewTransform.scale) / 2);
+            scheduleRender();
         };
         window.jumpToGridCoord = function() {
             const raw = (document.getElementById("gridJumpInput")?.value || "").trim().toUpperCase();
@@ -3189,12 +3155,14 @@ ${fbText}` : '');
             }
             const targetCol = colNum - 1;
             const rect = container.getBoundingClientRect();
+            const safeW = rect.width > 0 ? rect.width : window.innerWidth;
+            const safeH = rect.height > 0 ? rect.height : window.innerHeight;
             const worldX = (targetCol + 0.5) * gridSize;
             const worldY = (targetRow + 0.5) * gridSize;
             viewTransform.scale = Math.max(viewTransform.scale, 1.15);
-            viewTransform.x = Math.round(rect.width / 2 - worldX * viewTransform.scale);
-            viewTransform.y = Math.round(rect.height / 2 - worldY * viewTransform.scale);
-            render();
+            viewTransform.x = Math.round(safeW / 2 - worldX * viewTransform.scale);
+            viewTransform.y = Math.round(safeH / 2 - worldY * viewTransform.scale);
+            scheduleRender();
         };
         /* MAP LEGEND & GUIDED NEW TECH FLOOR TOUR */
         let guidedTourActive = false;
@@ -3228,7 +3196,7 @@ ${fbText}` : '');
             guidedTourActive = false;
             const banner = document.getElementById("guided-tour-banner");
             if (banner) banner.style.display = "none";
-            render();
+            scheduleRender();
         };
         window.nextTourStep = function() {
             guidedTourIndex = (guidedTourIndex + 1) % onboardingChecklistItems.length;
@@ -3362,11 +3330,11 @@ ${fbText}` : '');
         };
         window.toggleHeatmap = function(checked) {
             showHeatmap = checked;
-            render();
+            scheduleRender();
         };
         window.toggleZoneLabels = function(checked) {
             showZoneLabels = checked;
-            render();
+            scheduleRender();
         };
         window.switchTab = function(tab) {
             currentTab = tab;
@@ -3405,15 +3373,15 @@ ${fbText}` : '');
             }
             let adjustedIndex = r;
             if (adjustedIndex >= 8) {
-                adjustedIndex += 1; 
+                adjustedIndex += 1;
             }
-            return String.fromCharCode(65 + adjustedIndex); 
+            return String.fromCharCode(65 + adjustedIndex);
         }
         window.switchLayer = function(layerName) {
             currentLayer = layerName;
             renderDynamicLayerButtons();
             selectedId = null;
-            render();
+            scheduleRender();
         };
         function updateTransformString() {
             viewport.setAttribute("transform", `translate(${viewTransform.x}, ${viewTransform.y}) scale(${viewTransform.scale})`);
@@ -3448,7 +3416,7 @@ ${fbText}` : '');
             viewport.innerHTML = "";
             updateTransformString();
             updateGlobalFilterCounts();
-            
+
             // Site Background
             let siteBackground = document.createElementNS("http://www.w3.org/2000/svg", "g");
             let earthGrading = document.createElementNS("http://www.w3.org/2000/svg", "rect");
@@ -3483,7 +3451,7 @@ ${fbText}` : '');
                 text.setAttribute("y", (minRow * gridSize) - 8);
                 text.setAttribute("text-anchor", "middle");
                 text.setAttribute("class", "coord-label");
-                text.textContent = c + 1; 
+                text.textContent = c + 1;
                 viewport.appendChild(text);
             }
             for (let r = 0; r < buildingRows; r++) {
@@ -3648,7 +3616,7 @@ ${fbText}` : '');
                         path.setAttribute("stroke", el.conveyanceType === 'flex' ? "#fbbf24" : "#22d3ee");
                         path.setAttribute("stroke-width", el.conveyanceType === 'flex' ? "4" : "6");
                         if (el.conveyanceType === 'flex') path.setAttribute("stroke-dasharray", "6,4");
-                        
+
                         let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
                         let midPt = pts[Math.floor(pts.length / 2)];
                         text.setAttribute("x", midPt.x * gridSize);
@@ -3684,7 +3652,7 @@ ${fbText}` : '');
                     let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                     circle.setAttribute("cx", cx);
                     circle.setAttribute("cy", cy);
-                    circle.setAttribute("r", 7); 
+                    circle.setAttribute("r", 7);
                     circle.setAttribute("fill", "#111b27");
                     circle.setAttribute("stroke", catColor);
                     circle.setAttribute("stroke-width", "2");
@@ -3745,7 +3713,7 @@ ${fbText}` : '');
                     rect.setAttribute("y", el.y * gridSize);
                     rect.setAttribute("width", el.w * gridSize);
                     rect.setAttribute("height", el.h * gridSize);
-                    
+
                     if (el.type === 'yard') {
                         rect.setAttribute("fill", "#b45309"); rect.setAttribute("fill-opacity", "0.3"); rect.setAttribute("stroke", "#d97706");
                     } else if (el.type === 'racking') {
@@ -3756,7 +3724,7 @@ ${fbText}` : '');
                         rect.setAttribute("fill", "#0284c7"); rect.setAttribute("fill-opacity", "0.35"); rect.setAttribute("stroke", "#38bdf8");
                     }
                     rect.setAttribute("stroke-width", searchQuery ? "2.5" : "1");
-                    
+
                     let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
                     text.setAttribute("x", (el.x * gridSize) + 6);
                     text.setAttribute("y", (el.y * gridSize) + 16);
@@ -3796,6 +3764,7 @@ ${fbText}` : '');
         let initialPinchCenter = { x: 0, y: 0 };
         let initialTransform = { x: 0, y: 0 };
         container.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("#quick-filter-wrapper, #map-legend-panel, #guided-tour-banner, #offline-status-banner")) return;
             activePointers.set(e.pointerId, e);
             if (activePointers.size === 1) {
                 isPanning = true;
@@ -3885,7 +3854,7 @@ ${fbText}` : '');
                 const layerDisp = layerMeta ? layerMeta.label.toUpperCase() : (el.layer || 'ground').replace(/_/g, ' ').toUpperCase();
                 humanGridEl.value = `Row ${rLbl}, Col ${cNum} (${layerDisp})`;
             }
-            
+
             if (el.type === 'asset') {
                 document.getElementById("modalAssetFields").style.display = "flex";
                 document.getElementById("modalDependencyContainer").style.display = "flex";
@@ -3952,28 +3921,28 @@ ${fbText}` : '');
                 quickCheckBox.innerHTML = buildNewTechQuickCheck(el);
                 quickCheckBox.style.display = "block";
             }
-            renderPhotos(el);
-            renderSpreadsheet(el);
+            renderPhotoGallery(el);
+            renderSpreadsheetTable(el);
             document.getElementById("modal-overlay").style.display = "flex";
         }
         window.openManualUrl = function() {
             let url = document.getElementById("modalManualUrl").value;
             if (url) window.open(url, '_blank');
-            else showToast("No manual URL linked to this asset.", "info");
+            else showToast("No manual URL linked to this asset.", "warn");
         };
         function renderLotoChecklist(el) {
-            let list = document.getElementById("lotoChecklistList");
-            list.innerHTML = "";
+            let box = document.getElementById("lotoChecklistList");
+            box.innerHTML = "";
             let steps = el.lotoSteps || [];
             if (steps.length === 0) {
-                list.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:11px;">No LOTO isolation steps recorded.</span>`;
+                box.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:10px;">No LOTO steps documented.</span>`;
                 return;
             }
-            steps.forEach((s) => {
+            steps.forEach(s => {
                 let div = document.createElement("div");
                 div.className = "loto-step";
-                div.innerHTML = `<span style="flex:1;">• ${s.step}</span>`;
-                list.appendChild(div);
+                div.innerHTML = `<input type="checkbox" ${s.completed ? 'checked' : ''} disabled style="width:auto; margin:0; min-height:auto;"><span style="${s.completed ? 'text-decoration:line-through; color:#64748b;' : 'color:#fff;'}">${s.step}</span>`;
+                box.appendChild(div);
             });
         }
         function renderBomTable(el) {
@@ -3981,12 +3950,12 @@ ${fbText}` : '');
             tbody.innerHTML = "";
             let parts = el.spareParts || [];
             if (parts.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="color:#64748b; font-style:italic; text-align:center;">No spare parts mapped.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#64748b; text-align:center;">No spare parts mapped.</td></tr>`;
                 return;
             }
-            parts.forEach((p) => {
+            parts.forEach(p => {
                 let tr = document.createElement("tr");
-                tr.innerHTML = `<td>${p.partName}</td><td>${p.partNum}</td><td>${p.binLoc}</td>`;
+                tr.innerHTML = `<td>${p.partName}</td><td>${p.partNum || ''}</td><td>${p.binLoc || ''}</td>`;
                 tbody.appendChild(tr);
             });
         }
@@ -3995,63 +3964,70 @@ ${fbText}` : '');
             box.innerHTML = "";
             let tickets = el.workTickets || [];
             if (tickets.length === 0) {
-                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No active breakdown tickets.</span>`;
+                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No open breakdown tickets.</span>`;
                 return;
             }
-            tickets.forEach((t) => {
+            tickets.forEach(t => {
                 let div = document.createElement("div");
                 div.className = "note-entry";
-                div.innerHTML = `<span class="note-timestamp">[${t.time}] ${t.ticket}:</span> ${t.issue}`;
+                div.innerHTML = `<span class="note-timestamp">[${t.date}] ${t.severity.toUpperCase()}:</span> ${t.desc}`;
                 box.appendChild(div);
             });
         }
-        window.closeModal = function() {
-            document.getElementById("modal-overlay").style.display = "none";
-        };
-        function renderPhotos(el) {
+        function renderPhotoGallery(el) {
             let gallery = document.getElementById("modalPhotoGallery");
             gallery.innerHTML = "";
-            if (!el.photos || el.photos.length === 0) {
-                gallery.innerHTML = `<span style="color:#64748b; font-size:11px; font-style:italic;">No photos attached.</span>`;
+            let photos = el.photos || [];
+            if (photos.length === 0) {
+                gallery.innerHTML = `<span style="color:#64748b; font-size:11px; font-style:italic;">No photos attached to this location.</span>`;
                 return;
             }
-            el.photos.forEach((photoObj, idx) => {
-                let src = typeof photoObj === 'string' ? photoObj : photoObj.src;
-                let caption = typeof photoObj === 'string' ? `${el.name} - Photo ${idx + 1}` : (photoObj.caption || `${el.name} - Photo ${idx + 1}`);
-                let containerDiv = document.createElement("div");
-                containerDiv.className = "photo-thumb-container";
+            photos.forEach(p => {
+                let container = document.createElement("div");
+                container.className = "photo-thumb-container";
+                container.onclick = () => openLightbox(p.url, p.name || el.name);
                 let img = document.createElement("img");
-                img.src = src;
-                img.onclick = () => openLightbox(src, caption);
-                containerDiv.appendChild(img);
-                gallery.appendChild(containerDiv);
+                img.src = p.url;
+                img.alt = p.name || el.name;
+                container.appendChild(img);
+                gallery.appendChild(container);
             });
         }
-        window.openLightbox = function(src, caption) {
-            document.getElementById("lightboxImage").src = src;
-            document.getElementById("lightboxCaption").innerText = caption;
+        function renderSpreadsheetTable(el) {
+            let tbody = document.getElementById("spreadsheetBody");
+            tbody.innerHTML = "";
+            let data = el.customData || [];
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; text-align:center;">No custom spreadsheet records.</td></tr>`;
+                return;
+            }
+            data.forEach(row => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `<td>${row.key}</td><td>${row.value}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        window.openLightbox = function(url, caption) {
+            document.getElementById("lightboxImage").src = url;
+            document.getElementById("lightboxCaption").innerText = caption || "";
             document.getElementById("lightbox-overlay").style.display = "flex";
         };
         window.closeLightbox = function() {
             document.getElementById("lightbox-overlay").style.display = "none";
         };
-        function renderSpreadsheet(el) {
-            let tbody = document.getElementById("spreadsheetBody");
-            tbody.innerHTML = "";
-            if (!el.data || el.data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; font-style:italic; text-align:center;">No custom parameters recorded.</td></tr>`;
-                return;
-            }
-            el.data.forEach((row) => {
-                let tr = document.createElement("tr");
-                tr.innerHTML = `<td>${row.key}</td><td>${row.val}</td>`;
-                tbody.appendChild(tr);
-            });
-        }
+        window.closeModal = function() {
+            document.getElementById("modal-overlay").style.display = "none";
+            selectedId = null;
+        };
+
+        // Initialize UI & Load Data
         renderDynamicLayerButtons();
-        loadFromLocalCache();
+        populateAllShiftDropdowns();
+        renderAllActionLists();
+        updateTabActionBadges();
+        updateActiveFilterBadge();
+        resetMapView();
         loadFromFirebase();
     </script>
 </body>
 </html>
-
