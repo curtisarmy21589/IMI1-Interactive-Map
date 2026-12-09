@@ -653,7 +653,6 @@
         </div>
         <div id="coord-display">Col: -- | Row: --</div>
         <div id="sync-status">Connected (View Only)</div>
-
         <!-- LIVE LAYER STATUS SUMMARY -->
         <div id="layer-status-strip" title="Live asset counts in current view">
             <span class="status-chip"><span style="color:#10b981;">●</span> OK: <span id="statOkCount">0</span></span>
@@ -673,33 +672,13 @@
                 <span style="color:#38bdf8; font-weight:bold;">🧭 Show Building Zone Orientation Labels</span>
             </label>
         </div>
-        <!-- LAYER SELECTION MENU -->
+        <!-- LAYER SELECTION MENU (BUILT-IN + DYNAMIC CUSTOM LAYERS FROM BUILDER PRO) -->
         <div>
-            <label>Active View Layer</label>
-            <div style="display: flex; gap: 4px; margin-top: 2px;">
-                <button class="layer-btn active" id="layerGroundBtn" onclick="switchLayer('ground')">Ground Floor</button>
-                <button class="layer-btn" id="layerMezzBtn" onclick="switchLayer('mezzanine')">Mezz Floor</button>
-                <button class="layer-btn" id="layerRoofBtn" onclick="switchLayer('roof')">Roof Layer</button>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>Active View Layer</label>
+                <span id="builderLayerSyncBadge" style="font-size:9.5px; color:#38bdf8; font-weight:bold;"></span>
             </div>
-            <div style="display: flex; gap: 4px; margin-top: 4px;">
-                <button class="layer-btn" id="layerUisBtn" onclick="switchLayer('uis_sorter')">OPEX UIS Sorter</button>
-                <button class="layer-btn" id="layerAtrBtn" onclick="switchLayer('atr_retrieval')">ATR Retrieval</button>
-                <button class="layer-btn" id="layerConveyanceBtn" onclick="switchLayer('conveyance')">Conveyance</button>
-            </div>
-            <div style="display: flex; gap: 4px; margin-top: 4px;">
-                <button class="layer-btn" id="layerSprinklerBtn" onclick="switchLayer('sprinkler')">Sprinklers</button>
-                <button class="layer-btn" id="layerWaterBtn" onclick="switchLayer('water')">Water Shutoffs</button>
-                <button class="layer-btn" id="layerGasBtn" onclick="switchLayer('gas')">Gas Shutoffs</button>
-            </div>
-            <div style="display: flex; gap: 4px; margin-top: 4px;">
-                <button class="layer-btn" id="layerDockDoorsBtn" onclick="switchLayer('dock_doors')">Dock Doors</button>
-                <button class="layer-btn" id="layerHvacBtn" onclick="switchLayer('hvac')">HVAC</button>
-                <button class="layer-btn" id="layerLotoBtn" onclick="switchLayer('loto')">LOTO Isolation</button>
-            </div>
-            <div style="display: flex; gap: 4px; margin-top: 4px;">
-                <button class="layer-btn" id="layerUnderMezzSprinklersBtn" onclick="switchLayer('under_mezz_sprinklers')">Under-Mezz Sprinklers</button>
-                <button class="layer-btn" id="layerAssetsBtn" onclick="switchLayer('assets')">All Assets & Utilities</button>
-            </div>
+            <div id="dynamicLayerButtonsContainer" style="display: flex; flex-direction: column; gap: 4px; margin-top: 2px;"></div>
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px;">
             <button onclick="openARModal()" style="background:#0284c7; color:#fff; border-color:#38bdf8;">🕶️ AR Live Camera View</button>
@@ -1366,6 +1345,73 @@
         let activeQuickFilter = 'all';
         let html5QrCode = null;
         let arQrCode = null;
+        const BUILT_IN_LAYERS = [
+            { key: 'ground', label: 'Ground Floor', filterMode: 'ground' },
+            { key: 'mezzanine', label: 'Mezz Floor', filterMode: 'ground' },
+            { key: 'roof', label: 'Roof Layer', filterMode: 'ground' },
+            { key: 'uis_sorter', label: 'OPEX UIS Sorter', filterMode: 'ground' },
+            { key: 'atr_retrieval', label: 'ATR Retrieval', filterMode: 'ground' },
+            { key: 'conveyance', label: 'Conveyance', filterMode: 'conveyance' },
+            { key: 'sprinkler', label: 'Sprinklers', filterMode: 'ground' },
+            { key: 'water', label: 'Water Shutoffs', filterMode: 'ground' },
+            { key: 'gas', label: 'Gas Shutoffs', filterMode: 'ground' },
+            { key: 'dock_doors', label: 'Dock Doors', filterMode: 'ground' },
+            { key: 'hvac', label: 'HVAC', filterMode: 'ground' },
+            { key: 'loto', label: 'LOTO Isolation', filterMode: 'loto' },
+            { key: 'under_mezz_sprinklers', label: 'Under-Mezz Sprinklers', filterMode: 'ground' },
+            { key: 'assets', label: 'All Assets & Utilities', filterMode: 'assets' }
+        ];
+        let customLayers = [];
+        let activeBuilderLayer = null;
+        let lastSyncedActiveBuilderLayer = null;
+        function getAllLayers() {
+            const seen = new Set(BUILT_IN_LAYERS.map(l => l.key));
+            const extras = (customLayers || []).filter(cl => cl && cl.key && !seen.has(cl.key));
+            return [...BUILT_IN_LAYERS, ...extras];
+        }
+        function getLayerFilterMode(layerKey) {
+            const found = getAllLayers().find(l => l.key === layerKey);
+            return found?.filterMode || 'ground';
+        }
+        function renderDynamicLayerButtons() {
+            const containerEl = document.getElementById("dynamicLayerButtonsContainer");
+            if (!containerEl) return;
+            containerEl.innerHTML = "";
+            const allLayers = getAllLayers();
+            for (let i = 0; i < allLayers.length; i += 3) {
+                const rowDiv = document.createElement("div");
+                rowDiv.style.display = "flex";
+                rowDiv.style.gap = "4px";
+                const chunk = allLayers.slice(i, i + 3);
+                chunk.forEach(layerObj => {
+                    const btn = document.createElement("button");
+                    btn.className = "layer-btn" + (currentLayer === layerObj.key ? " active" : "");
+                    btn.dataset.layerKey = layerObj.key;
+                    const isBuilderActive = activeBuilderLayer && activeBuilderLayer === layerObj.key;
+                    btn.textContent = (layerObj.isCustom ? `✨ ${layerObj.label}` : layerObj.label) + (isBuilderActive ? " ●" : "");
+                    if (layerObj.isCustom) {
+                        btn.style.borderColor = currentLayer === layerObj.key ? "#38bdf8" : "#0284c7";
+                    }
+                    if (isBuilderActive) {
+                        btn.title = `Active layer in Builder Pro (${layerObj.label})`;
+                    }
+                    btn.onclick = () => switchLayer(layerObj.key);
+                    rowDiv.appendChild(btn);
+                });
+                containerEl.appendChild(rowDiv);
+            }
+            const badge = document.getElementById("builderLayerSyncBadge");
+            if (badge) {
+                if (activeBuilderLayer) {
+                    const activeMeta = allLayers.find(l => l.key === activeBuilderLayer);
+                    badge.textContent = activeMeta ? `Builder: ${activeMeta.label}` : "";
+                } else if (customLayers.length > 0) {
+                    badge.textContent = `+${customLayers.length} custom`;
+                } else {
+                    badge.textContent = "";
+                }
+            }
+        }
         let categories = [
             { name: "OPEX UIS Sorter", color: "#ec4899" },
             { name: "ATR Tote Retrieval", color: "#8b5cf6" },
@@ -1404,7 +1450,8 @@
                 symptoms: "Operators report the main infeed conveyor will not start when pressing Start PB-2. The cabinet main disconnect is ON and the 24VDC power supply green status LED is illuminated.",
                 explanation: "Voltage is 24.00 VDC on the line side of FU-1 (Terminal 1) and 0.00 VDC on the load side (Terminal 2), with a 24.00 VDC drop directly across FU-1—confirming an open control fuse.",
                 correctAnswer: "open_fuse",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)\nSpec: Normal M1 Coil = 120 Ω | Fuse FU-1 = < 0.5 Ω`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)
+Spec: Normal M1 Coil = 120 Ω | Fuse FU-1 = < 0.5 Ω`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
                     { id: "FU1_IN", name: "Fuse FU-1 Line (T1)", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
@@ -1428,7 +1475,8 @@
                 symptoms: "The HMI shows a valid run command and the operator holds Start PB-2, yet the motor starter never pulls in. Cabinet power LEDs are lit and no breaker has tripped.",
                 explanation: "Full 24.00 VDC reaches Contactor Coil M1 terminal A1 while A2 sits at 0.00 VDC, and resistance across A1–A2 reads O.L (Open)—confirming an open contactor coil.",
                 correctAnswer: "failed_relay",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)\nSpec: Normal M1 Coil = 120 Ω`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1) --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)
+Spec: Normal M1 Coil = 120 Ω`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
                     { id: "FU1_OUT", name: "Fuse FU-1 Load (T2)", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
@@ -1451,7 +1499,8 @@
                 symptoms: "During peak sortation, Contactor M1 chatters audibly and drops out mid-run, then allows a restart a few seconds later. Supply output at the PSU measures steady.",
                 explanation: "There is a 15.50 VDC voltage drop across Terminal Block TB2 (24.0V in vs. 8.5V out), starving Coil M1 of pull-in/hold voltage due to a loose/oxidized terminal.",
                 correctAnswer: "high_res_wire",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- [Terminal Block TB2] --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)\nSpec: M1 Minimum Hold Voltage = 18.0 VDC`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- [Terminal Block TB2] --- (Start PB-2) --- [Coil M1] --- 0VDC (COM)
+Spec: M1 Minimum Hold Voltage = 18.0 VDC`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 340.0 },
                     { id: "FU1_OUT", name: "Fuse FU-1 Load (T2)", vdc: 24.0, vac: 0.0, ohmToCom: 339.8 },
@@ -1472,7 +1521,8 @@
                 symptoms: "The safety relay refuses to reset after a jam clear. Techs verified all E-Stop mushroom heads on the zone are pulled out and the reset button clicks normally.",
                 explanation: "24.00 VDC is present at E-Stop PB-1 Terminal 1 but 0.00 VDC exits Terminal 2 (and Ω across T1–T2 is O.L), indicating an internal open NC contact block on PB-1.",
                 correctAnswer: "open_estop",
-                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1 N.C.) --- (Safety Relay S11/S12) --- 0VDC (COM)\nSpec: Pulled E-Stop NC Contact = < 0.5 Ω`,
+                schematic: `+24VDC [PSU +] --- (FU-1 2A) --- (E-Stop PB-1 N.C.) --- (Safety Relay S11/S12) --- 0VDC (COM)
+Spec: Pulled E-Stop NC Contact = < 0.5 Ω`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
                     { id: "FU1_OUT", name: "Fuse FU-1 Load (T2)", vdc: 24.0, vac: 0.0, ohmToCom: 999999 },
@@ -1493,7 +1543,8 @@
                 symptoms: "The line idles normally, but every time the sorter fires Diverter Arm #1, the 24VDC power supply enters overcurrent foldback (red LED) and control voltage collapses.",
                 explanation: "Resistance across Diverter Solenoid SOL-1 measures 0.3 Ω instead of the nominal 28 Ω coil resistance—indicating a dead short in the solenoid winding.",
                 correctAnswer: "shorted_coil",
-                schematic: `+24VDC [PSU +] --- (Fuse FU-5 5A) --- (PLC Out O:0/1) --- [Diverter Solenoid SOL-1] --- 0VDC (COM)\nSpec: Normal SOL-1 Coil Resistance = 28.0 Ω (0.85 A)`,
+                schematic: `+24VDC [PSU +] --- (Fuse FU-5 5A) --- (PLC Out O:0/1) --- [Diverter Solenoid SOL-1] --- 0VDC (COM)
+Spec: Normal SOL-1 Coil Resistance = 28.0 Ω (0.85 A)`,
                 points: [
                     { id: "24V", name: "PSU +24VDC Output (Faulted)", vdc: 2.1, vac: 0.0, ohmToCom: 0.4 },
                     { id: "FU5_OUT", name: "Fuse FU-5 Load Side", vdc: 2.1, vac: 0.0, ohmToCom: 0.4 },
@@ -1513,7 +1564,8 @@
                 symptoms: "Totes are stacking up in front of Photoeye PE-01. The sensor's green power LED is on and its amber target LED lights up when blocked, but the PLC input card LED stays dark.",
                 explanation: "PE-01 receives +24.00 VDC on Pin 1 (Brown), yet Pin 4 (Black) outputs only 0.20 VDC when blocked—confirming a blown PNP output transistor inside PE-01.",
                 correctAnswer: "failed_sensor",
-                schematic: `+24VDC (Brown) --- [PNP Photoeye PE-01] --- (Black Signal) --- [PLC Input I:0/4] --- 0VDC (Blue)\nSpec: PNP Blocked Output = +24.0 VDC`,
+                schematic: `+24VDC (Brown) --- [PNP Photoeye PE-01] --- (Black Signal) --- [PLC Input I:0/4] --- 0VDC (Blue)
+Spec: PNP Blocked Output = +24.0 VDC`,
                 points: [
                     { id: "PE_BROWN", name: "Sensor Pin 1 (Brown +24V)", vdc: 24.0, vac: 0.0, ohmToCom: 2400.0 },
                     { id: "PE_BLUE", name: "Sensor Pin 3 (Blue 0V COM)", vdc: 0.0, vac: 0.0, ohmToCom: 0.0 },
@@ -1531,7 +1583,8 @@
                 symptoms: "The dock leveler hydraulic pump motor hums loudly and trips its thermal overload after 4 seconds. Switch multimeter to VAC to check incoming 3-phase power.",
                 explanation: "Line-to-line voltage shows 480 VAC across L1–L3, but 0 VAC across L1–L2 and L2–L3 (with 480 VAC dropped across Fuse FU-L2)—confirming a single-phased condition from a blown L2 fuse.",
                 correctAnswer: "blown_l2_fuse",
-                schematic: `480VAC 3Ø Supply [L1, L2, L3] --- [Fuses FU-L1, FU-L2, FU-L3] --- [Contactor M2] --- [3Ø Motor]\nSpec: Nominal Phase-to-Phase = 480 VAC | Phase-to-Ground = 277 VAC`,
+                schematic: `480VAC 3Ø Supply [L1, L2, L3] --- [Fuses FU-L1, FU-L2, FU-L3] --- [Contactor M2] --- [3Ø Motor]
+Spec: Nominal Phase-to-Phase = 480 VAC | Phase-to-Ground = 277 VAC`,
                 points: [
                     { id: "L1_IN", name: "Line L1 (Disconnect Line)", vac: 277.0, vdc: 0.0, phase: 0 },
                     { id: "L2_IN", name: "Line L2 (Disconnect Line)", vac: 277.0, vdc: 0.0, phase: 120 },
@@ -1553,7 +1606,8 @@
                 symptoms: "The PowerFlex VFD immediately trips on 'F013 Ground Fault / Overcurrent' the instant a start command is issued. Power is locked out (LOTO verified) for static winding checks.",
                 explanation: "Motor Phase W (T3) measures 0.2 Ω directly to Motor Frame Ground, while U–V measures normal winding resistance (4.2 Ω)—confirming a shorted-to-ground stator winding.",
                 correctAnswer: "vfd_igbt_short",
-                schematic: `VFD Output [U/T1, V/T2, W/T3] ===> [3-Phase Inverter Duty Gearmotor] + [Frame Ground]\nSpec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
+                schematic: `VFD Output [U/T1, V/T2, W/T3] ===> [3-Phase Inverter Duty Gearmotor] + [Frame Ground]
+Spec: Balanced Phase-to-Phase = 4.2 Ω | Phase-to-Ground = > 10 MΩ (O.L)`,
                 points: [
                     { id: "T1_U", name: "Motor Lead T1 (Phase U)", vdc: 0.0, vac: 0.0, ohmToCom: 4.4 },
                     { id: "T2_V", name: "Motor Lead T2 (Phase V)", vdc: 0.0, vac: 0.0, ohmToCom: 4.4 },
@@ -1718,7 +1772,16 @@
             const sym = document.getElementById("scenarioSymptomText")?.innerText || "";
             const sch = document.getElementById("schematicDiagramBox")?.innerText || "";
             const fb = document.getElementById("diagnosisFeedback")?.innerText || "";
-            const text = `${woTitle}\n\nSymptoms:\n${sym}\n\nSchematic & Specs:\n${sch}` + (fb ? `\n\nDiagnosis:\n${fb}` : "");
+            const text = `${woTitle}
+
+Symptoms:
+${sym}
+
+Schematic & Specs:
+${sch}` + (fb ? `
+
+Diagnosis:
+${fb}` : "");
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).catch(() => {});
             }
@@ -2182,7 +2245,15 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (!scen) return;
             const logText = document.getElementById('eqSimDiagnosticLog')?.innerText || '';
             const fbText = document.getElementById('eqSimFeedback')?.innerText || '';
-            const text = `${scen.title}\nSymptoms:\n${scen.symptoms}\nSubsystem & Specs:\n${scen.schematic}\nField Findings:\n${logText}` + (fbText ? `\nDiagnosis:\n${fbText}` : '');
+            const text = `${scen.title}
+Symptoms:
+${scen.symptoms}
+Subsystem & Specs:
+${scen.schematic}
+Field Findings:
+${logText}` + (fbText ? `
+Diagnosis:
+${fbText}` : '');
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).catch(() => {});
             }
@@ -2379,7 +2450,8 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 .filter(i => i.url)
                 .map(i => `${i.title}: ${i.url}`);
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(lines.join('\n')).catch(() => {});
+                navigator.clipboard.writeText(lines.join('
+')).catch(() => {});
             }
         };
         /* NON-BLOCKING TOAST NOTIFICATIONS */
@@ -2401,7 +2473,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 setTimeout(() => toast.remove(), 250);
             }, 3400);
         }
-
         /* NEAREST UTILITY / LOTO ISOLATION LOOKUP */
         function findNearestIsolationAssets(targetEl, limit = 3) {
             const targetCenter = getElementWorldCenter(targetEl);
@@ -2419,7 +2490,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 .sort((a, b) => parseFloat(a.distGrids) - parseFloat(b.distGrids))
                 .slice(0, limit);
         }
-
         function applyLayoutData(data) {
             if (!data) return;
             if (data.elements) {
@@ -2431,6 +2501,16 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 });
             }
             if (data.categories) categories = data.categories;
+            customLayers = Array.isArray(data.customLayers) ? data.customLayers : [];
+            activeBuilderLayer = data.activeLayer || data.currentLayer || null;
+            const validKeys = getAllLayers().map(l => l.key);
+            if (!validKeys.includes(currentLayer)) {
+                currentLayer = 'ground';
+            }
+            if (activeBuilderLayer && activeBuilderLayer !== lastSyncedActiveBuilderLayer && validKeys.includes(activeBuilderLayer)) {
+                currentLayer = activeBuilderLayer;
+                lastSyncedActiveBuilderLayer = activeBuilderLayer;
+            }
             if (data.shiftLogs) shiftLogs = data.shiftLogs;
             if (data.safetyLogs) safetyLogs = data.safetyLogs;
             if (data.tomLogs) tomLogs = data.tomLogs;
@@ -2444,8 +2524,8 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (data.safetyActions) safetyActions = data.safetyActions;
             if (data.tomActions) tomActions = data.tomActions;
         }
-
         function refreshAllViewerPanels() {
+            renderDynamicLayerButtons();
             populateAllShiftDropdowns();
             renderAllActionLists();
             updateTabActionBadges();
@@ -2455,7 +2535,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             renderShiftLogs('tom', document.getElementById('tomFilterSelect').value);
             render();
         }
-
         /* OFFLINE BANNER & LIVE RECONNECT */
         let isOfflineMode = false;
         function setOfflineBannerState(offline, msgText) {
@@ -2476,7 +2555,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             setOfflineBannerState(false);
             loadFromFirebase();
         });
-
         /* TODAY-ONLY LOG FILTER & CLEAR COMPLETED ACTION ITEMS */
         const todayOnlyLogState = { tech: false, ops: false, safety: false, tom: false };
         window.toggleTodayOnlyLogs = function(cat) {
@@ -2506,7 +2584,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             saveToFirebase();
             showToast("Cleared completed tasks.", "success");
         };
-
         /* RAF-BATCHED RENDER SCHEDULER FOR SMOOTH PAN/ZOOM & UPDATES */
         let renderRafId = null;
         function scheduleRender() {
@@ -2516,7 +2593,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 render();
             });
         }
-
         /* URL QUERY DEEP-LINKING (?asset=ID&layer=NAME&filter=TYPE) */
         let deepLinkApplied = false;
         function applyUrlDeepLinks() {
@@ -2543,7 +2619,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             }
             deepLinkApplied = true;
         }
-
         function loadFromLocalCache() {
             let loadedFromCache = false;
             try {
@@ -2566,7 +2641,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             }
             refreshAllViewerPanels();
         }
-
         let unsubscribeLayout = null;
         function loadFromFirebase() {
             const docRef = doc(db, "layouts", "facility_main");
@@ -2601,6 +2675,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 let layoutObject = {
                     elements: elements,
                     categories: categories,
+                    customLayers: customLayers,
                     shiftLogs: shiftLogs,
                     safetyLogs: safetyLogs,
                     tomLogs: tomLogs,
@@ -2616,7 +2691,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     updatedAt: new Date().toISOString()
                 };
                 localStorage.setItem("cached_layout", JSON.stringify(layoutObject));
-                await setDoc(doc(db, "layouts", "facility_main"), layoutObject);
+                await setDoc(doc(db, "layouts", "facility_main"), layoutObject, { merge: true });
                 syncStatus.innerText = "Live Sync (View Only)";
                 syncStatus.style.color = "#10b981";
             } catch (error) {
@@ -2882,7 +2957,8 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             let logs = cat === 'safety' ? safetyLogs : (cat === 'tom' ? tomLogs : (cat === 'tech' ? techLogs : shiftLogs));
             let csvRows = [["Timestamp", "Shift", "Note / Handover Entry"]];
             logs.forEach(l => csvRows.push([`"${l.time}"`, `"${l.shift}"`, `"${(l.note || '').replace(/"/g, '""')}"`]));
-            let csvString = csvRows.map(row => row.join(",")).join("\n");
+            let csvString = csvRows.map(row => row.join(",")).join("
+");
             let blob = new Blob([csvString], { type: "text/csv" });
             let url = URL.createObjectURL(blob);
             let a = document.createElement("a");
@@ -3335,26 +3411,7 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
         }
         window.switchLayer = function(layerName) {
             currentLayer = layerName;
-            let layerButtons = [
-                'layerGroundBtn', 'layerMezzBtn', 'layerRoofBtn', 
-                'layerUisBtn', 'layerAtrBtn', 'layerConveyanceBtn',
-                'layerSprinklerBtn', 'layerWaterBtn', 'layerGasBtn', 
-                'layerDockDoorsBtn', 'layerUnderMezzSprinklersBtn', 'layerHvacBtn', 'layerLotoBtn', 'layerAssetsBtn'
-            ];
-            layerButtons.forEach(btnId => {
-                let btn = document.getElementById(btnId);
-                if (btn) btn.classList.remove("active");
-            });
-            let mapLayerToBtn = {
-                'ground': 'layerGroundBtn', 'mezzanine': 'layerMezzBtn', 'roof': 'layerRoofBtn',
-                'uis_sorter': 'layerUisBtn', 'atr_retrieval': 'layerAtrBtn', 'conveyance': 'layerConveyanceBtn',
-                'sprinkler': 'layerSprinklerBtn', 'water': 'layerWaterBtn', 'gas': 'layerGasBtn',
-                'dock_doors': 'layerDockDoorsBtn', 'under_mezz_sprinklers': 'layerUnderMezzSprinklersBtn',
-                'hvac': 'layerHvacBtn', 'loto': 'layerLotoBtn', 'assets': 'layerAssetsBtn'
-            };
-            if (mapLayerToBtn[layerName] && document.getElementById(mapLayerToBtn[layerName])) {
-                document.getElementById(mapLayerToBtn[layerName]).classList.add("active");
-            }
+            renderDynamicLayerButtons();
             selectedId = null;
             render();
         };
@@ -3456,7 +3513,6 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             buildingWall.setAttribute("stroke", "#38bdf8");
             buildingWall.setAttribute("stroke-width", "2");
             viewport.appendChild(buildingWall);
-
             // Subtle Building Orientation Watermarks (Toggleable)
             if (showZoneLabels) {
                 const zoneGuides = [
@@ -3490,8 +3546,8 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     viewport.appendChild(zTxt);
                 });
             }
-
-            let layerTitleName = currentLayer.replace(/_/g, ' ').toUpperCase();
+            const activeLayerMeta = getAllLayers().find(l => l.key === currentLayer);
+            let layerTitleName = (activeLayerMeta ? activeLayerMeta.label : currentLayer.replace(/_/g, ' ')).toUpperCase();
             let topLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
             topLabel.setAttribute("x", 0.5 * gridSize);
             topLabel.setAttribute("y", -8);
@@ -3526,7 +3582,8 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                     }
                 });
             }
-            // Render Elements with Search & Quick-Filter Filtering
+            // Render Elements with Search & Quick-Filter Filtering (Supporting Built-In & Custom Layers)
+            const currentFilterMode = getLayerFilterMode(currentLayer);
             let visibleElements = elements.filter(el => {
                 if (searchQuery) {
                     let matchesName = el.name && el.name.toLowerCase().includes(searchQuery);
@@ -3540,9 +3597,13 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
                 if (activeQuickFilter === 'parts_needed') return el.partsNeeded === true;
                 if (activeQuickFilter === 'water') return el.layer === 'water' || (el.category && el.category.toLowerCase().includes('water'));
                 if (activeQuickFilter === 'estop') return el.estopZone || (el.category && el.category.toLowerCase().includes('safety'));
-                if (currentLayer === 'assets') return el.type === 'asset' || el.type === 'conveyance_line';
-                if (currentLayer === 'conveyance') return el.type === 'conveyance_line' || el.type === 'conveyance_run';
-                if (currentLayer === 'loto') return el.type === 'asset' && el.category === 'LOTO Isolation';
+                if (currentFilterMode === 'assets') return el.type === 'asset' || el.type === 'conveyance_line';
+                if (currentFilterMode === 'conveyance') {
+                    return (el.layer || 'ground') === currentLayer || el.type === 'conveyance_line' || el.type === 'conveyance_run';
+                }
+                if (currentFilterMode === 'loto') {
+                    return (el.layer || 'ground') === currentLayer || (el.type === 'asset' && el.category === 'LOTO Isolation');
+                }
                 return (el.layer || 'ground') === currentLayer;
             });
             currentSearchMatches = searchQuery ? visibleElements : [];
@@ -3820,7 +3881,9 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
             if (humanGridEl) {
                 const rLbl = getRowLabel(Math.floor(el.y || 0));
                 const cNum = ((el.x || 0) + 1).toFixed(1);
-                humanGridEl.value = `Row ${rLbl}, Col ${cNum} (${(el.layer || 'ground').replace(/_/g, ' ').toUpperCase()})`;
+                const layerMeta = getAllLayers().find(l => l.key === (el.layer || 'ground'));
+                const layerDisp = layerMeta ? layerMeta.label.toUpperCase() : (el.layer || 'ground').replace(/_/g, ' ').toUpperCase();
+                humanGridEl.value = `Row ${rLbl}, Col ${cNum} (${layerDisp})`;
             }
             
             if (el.type === 'asset') {
@@ -3896,75 +3959,77 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
         window.openManualUrl = function() {
             let url = document.getElementById("modalManualUrl").value;
             if (url) window.open(url, '_blank');
-            else showToast("No manual link available for this asset.", "info");
+            else showToast("No manual URL linked to this asset.", "info");
         };
         function renderLotoChecklist(el) {
-            let container = document.getElementById("lotoChecklistList");
-            container.innerHTML = "";
-            if (!el.lotoSteps || el.lotoSteps.length === 0) {
-                container.innerHTML = `<span style="color: #64748b; font-style: italic;">No LOTO steps documented.</span>`;
+            let list = document.getElementById("lotoChecklistList");
+            list.innerHTML = "";
+            let steps = el.lotoSteps || [];
+            if (steps.length === 0) {
+                list.innerHTML = `<span style="color:#64748b; font-style:italic; font-size:11px;">No LOTO isolation steps recorded.</span>`;
                 return;
             }
-            el.lotoSteps.forEach((s) => {
+            steps.forEach((s) => {
                 let div = document.createElement("div");
                 div.className = "loto-step";
-                div.innerHTML = `<input type="checkbox" ${s.done ? 'checked' : ''} disabled>
-                <span style="${s.done ? 'text-decoration: line-through; color: #64748b;' : 'color: #fff;'}">${s.step}</span>`;
-                container.appendChild(div);
+                div.innerHTML = `<span style="flex:1;">• ${s.step}</span>`;
+                list.appendChild(div);
             });
         }
         function renderBomTable(el) {
             let tbody = document.getElementById("bomBody");
             tbody.innerHTML = "";
-            if (!el.spareParts || el.spareParts.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="color: #64748b; font-style: italic;">No spare parts mapped.</td></tr>`;
+            let parts = el.spareParts || [];
+            if (parts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#64748b; font-style:italic; text-align:center;">No spare parts mapped.</td></tr>`;
                 return;
             }
-            el.spareParts.forEach(part => {
+            parts.forEach((p) => {
                 let tr = document.createElement("tr");
-                tr.innerHTML = `<td>${part.partName}</td><td>${part.partNum}</td><td>${part.binLoc || 'N/A'}</td>`;
+                tr.innerHTML = `<td>${p.partName}</td><td>${p.partNum}</td><td>${p.binLoc}</td>`;
                 tbody.appendChild(tr);
             });
         }
         function renderWorkTickets(el) {
             let box = document.getElementById("ticketsBox");
             box.innerHTML = "";
-            if (!el.workTickets || el.workTickets.length === 0) {
-                box.innerHTML = `<span style="color: #64748b; font-style: italic;">No active breakdown tickets.</span>`;
+            let tickets = el.workTickets || [];
+            if (tickets.length === 0) {
+                box.innerHTML = `<span style="color:#64748b; font-style:italic;">No active breakdown tickets.</span>`;
                 return;
             }
-            el.workTickets.forEach(t => {
+            tickets.forEach((t) => {
                 let div = document.createElement("div");
                 div.className = "note-entry";
-                div.innerHTML = `<span class="note-timestamp">[${t.time}] PRIORITY: ${t.priority}</span> - ${t.desc}`;
+                div.innerHTML = `<span class="note-timestamp">[${t.time}] ${t.ticket}:</span> ${t.issue}`;
                 box.appendChild(div);
             });
         }
         window.closeModal = function() {
             document.getElementById("modal-overlay").style.display = "none";
-            selectedId = null;
         };
         function renderPhotos(el) {
             let gallery = document.getElementById("modalPhotoGallery");
             gallery.innerHTML = "";
             if (!el.photos || el.photos.length === 0) {
-                gallery.innerHTML = `<span style="color: #64748b; font-style: italic; font-size: 11px;">No photos uploaded.</span>`;
+                gallery.innerHTML = `<span style="color:#64748b; font-size:11px; font-style:italic;">No photos attached.</span>`;
                 return;
             }
-            el.photos.forEach((photoUrl) => {
+            el.photos.forEach((photoObj, idx) => {
+                let src = typeof photoObj === 'string' ? photoObj : photoObj.src;
+                let caption = typeof photoObj === 'string' ? `${el.name} - Photo ${idx + 1}` : (photoObj.caption || `${el.name} - Photo ${idx + 1}`);
                 let containerDiv = document.createElement("div");
                 containerDiv.className = "photo-thumb-container";
-                containerDiv.title = "Click to enlarge photo";
-                containerDiv.onclick = () => openLightbox(photoUrl, el.name);
                 let img = document.createElement("img");
-                img.src = photoUrl;
+                img.src = src;
+                img.onclick = () => openLightbox(src, caption);
                 containerDiv.appendChild(img);
                 gallery.appendChild(containerDiv);
             });
         }
-        window.openLightbox = function(url, itemName) {
-            document.getElementById("lightboxImage").src = url;
-            document.getElementById("lightboxCaption").innerText = itemName || "Photo Preview";
+        window.openLightbox = function(src, caption) {
+            document.getElementById("lightboxImage").src = src;
+            document.getElementById("lightboxCaption").innerText = caption;
             document.getElementById("lightbox-overlay").style.display = "flex";
         };
         window.closeLightbox = function() {
@@ -3973,36 +4038,20 @@ New Tech Tip: Check cable continuity while flexing near moving guards/frames bef
         function renderSpreadsheet(el) {
             let tbody = document.getElementById("spreadsheetBody");
             tbody.innerHTML = "";
-            if (!el.spreadsheetData) el.spreadsheetData = [];
-            let rowsData = el.spreadsheetData.rows || el.spreadsheetData;
-            if (rowsData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" style="color: #64748b; font-style: italic;">No custom records.</td></tr>`;
+            if (!el.data || el.data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; font-style:italic; text-align:center;">No custom parameters recorded.</td></tr>`;
                 return;
             }
-            rowsData.forEach((row) => {
+            el.data.forEach((row) => {
                 let tr = document.createElement("tr");
-                let tdKey = document.createElement("td");
-                tdKey.innerText = row.key;
-                let tdVal = document.createElement("td");
-                tdVal.innerText = row.value;
-                tr.appendChild(tdKey);
-                tr.appendChild(tdVal);
+                tr.innerHTML = `<td>${row.key}</td><td>${row.val}</td>`;
                 tbody.appendChild(tr);
             });
         }
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
-                closeLightbox();
-                closeModal();
-                closeElectricalTrainingModal();
-                closeEquipmentSimModal();
-                closeAdditionalSimsModal();
-                closeShiftManagerModal();
-                closeScannerModal();
-                closeARModal();
-            }
-        });
+        renderDynamicLayerButtons();
+        loadFromLocalCache();
         loadFromFirebase();
     </script>
 </body>
 </html>
+
